@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T14:08:26+00:00",
+  "generated_at": "2026-11-29T14:08:32+00:00",
   "systems": [
     {
       "path": "systems/akash-network.md",
@@ -5509,6 +5509,32 @@
   ],
   "watch_log": [
     {
+      "path": "watch/log/2026-11-29.md",
+      "frontmatter": {
+        "date": "2026-11-29",
+        "time": "17:00+03:00",
+        "kind": "daily",
+        "new_items_found": "0",
+        "matrix_impacting": "0",
+        "filed_related_only": "0"
+      },
+      "sections": {
+        "What happened": {
+          "markdown": "Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos\nsince `last_run` (2026-11-28T17:10+03:00). Nothing met the relevance\nbar. No system or foundation file changed.\n\n- **IACR ePrint:** 2026/3079 through 2026/3090 are new since the\n  previous check. None touches a tracked field. The nearest is\n  cryptanalytic parameter extraction from small multilayer Transformers\n  given chosen continuous inputs and high-precision residual outputs\n  (2026/3082), a model-extraction result that no tracked system's\n  matrix makes a claim about, so it is set aside. The rest are\n  cryptanalysis, signatures, lattice and symmetric-key topics.\n- **arXiv cs.CR / cs.LG / cs.DC:** no new batch. The three listings\n  still show Thursday 26 November, which an earlier run covered; the\n  next announcement is Sunday evening US Eastern time, after this run.\n- **Tracked repos:** 17 of the 18 could be read over anonymous git.\n  Only Prime Intellect's `prime` had commits in the window: CLI v0.25.2\n  and prime-sandboxes v0.5.20, adding network pause, resume and\n  checkpoints for sandboxes (#1255) and retry changes (#1256). This does\n  not touch the decentralized-training mechanism. The other repos have\n  no commits or tags in the window, and dstack's latest release tag is\n  still `v0.6.6`, so the SEV-SNP status question logged on 2026-11-26 is\n  still waiting on a release.\n- **Other sources:** web searches found no new TEE attack disclosure\n  beyond those logged by earlier runs, no C2PA specification newer than\n  the versions logged by earlier runs, and no new Verified-zkEVM\n  milestone. The open manual checks (a C2PA 2.5 release, AMD-SB-3059,\n  AMD-SB-3061 and NEAR AI's own incident report) are still open.\n- **ritual-net/infernet-node is still unreadable,** for the\n  thirty-sixth run in a row, with the same credentials prompt as a\n  non-existent repo. systems/ritual.md is left unchanged. This still\n  needs a manual check.",
+          "list": [
+            "**IACR ePrint:** 2026/3079 through 2026/3090 are new since the previous check. None touches a tracked field. The nearest is cryptanalytic parameter extraction from small multilayer Transformers given chosen continuous inputs and high-precision residual outputs (2026/3082), a model-extraction result that no tracked system's matrix makes a claim about, so it is set aside. The rest are cryptanalysis, signatures, lattice and symmetric-key topics.",
+            "**arXiv cs.CR / cs.LG / cs.DC:** no new batch. The three listings still show Thursday 26 November, which an earlier run covered; the next announcement is Sunday evening US Eastern time, after this run.",
+            "**Tracked repos:** 17 of the 18 could be read over anonymous git. Only Prime Intellect's `prime` had commits in the window: CLI v0.25.2 and prime-sandboxes v0.5.20, adding network pause, resume and checkpoints for sandboxes (#1255) and retry changes (#1256). This does not touch the decentralized-training mechanism. The other repos have no commits or tags in the window, and dstack's latest release tag is still `v0.6.6`, so the SEV-SNP status question logged on 2026-11-26 is still waiting on a release.",
+            "**Other sources:** web searches found no new TEE attack disclosure beyond those logged by earlier runs, no C2PA specification newer than the versions logged by earlier runs, and no new Verified-zkEVM milestone. The open manual checks (a C2PA 2.5 release, AMD-SB-3059, AMD-SB-3061 and NEAR AI's own incident report) are still open.",
+            "**ritual-net/infernet-node is still unreadable,** for the thirty-sixth run in a row, with the same credentials prompt as a non-existent repo. systems/ritual.md is left unchanged. This still needs a manual check."
+          ]
+        },
+        "Next run": {
+          "markdown": "2026-11-30, 17:00 +03:00 (14:00 UTC)."
+        }
+      }
+    },
+    {
       "path": "watch/log/2026-11-28.md",
       "frontmatter": {
         "date": "2026-11-28",
@@ -6587,9 +6613,9 @@
   ],
   "checkpoint": {
     "schedule": "daily 17:00 +03:00 (14:00 UTC), weekdays and weekends alike",
-    "last_run": "2026-11-28T17:10:00+03:00",
+    "last_run": "2026-11-29T17:10:00+03:00",
     "last_run_kind": "daily",
-    "next_run": "2026-11-29T17:00:00+03:00",
+    "next_run": "2026-11-30T17:00:00+03:00",
     "sources": [
       "IACR ePrint (new listings)",
       "arXiv cs.CR, cs.LG, cs.DC (new listings)",
