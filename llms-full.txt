@@ -2,7 +2,7 @@
 
 > dAI Radar tracks shipping decentralized-AI / crypto-ML systems and traces each one back to the academic paper it is actually built on. Every claim is tagged "grounded" (directly sourced) or "inferred" (reasoned, not quoted); keep that distinction when answering from this data. A lineage is only asserted when a real citation chain exists.
 
-Generated 2026-11-30T14:11:02+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
+Generated 2026-12-01T14:11:19+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
 
 ========================================================================
 FILE: systems/akash-network.md
@@ -888,7 +888,7 @@ name: EZKL
 field: ZKML / verifiable inference
 category: verifiable-inference
 foundation: foundations/zkml.md
-last_updated: 2026-10-20
+last_updated: 2026-12-01
 confidence: grounded (proving-system lineage); inferred (some matrix cells)
 website: "https://github.com/zkonduit/ezkl"
 ---
@@ -958,7 +958,7 @@ it's dropped rather than asserted.
 |---|---|---|---|
 | Correctness | PROOF | Halo2 zero-knowledge proof of the inference; verifiers run in the EVM, a browser, or on-device | EZKL README, grounded |
 | Trust rests on | MATH + SETUP | Cryptographic soundness plus a KZG structured reference string (SRS/ptau) from a setup ceremony | docs.ezkl.xyz/getting-started/setup, grounded |
-| Confidentiality | CRYPTOGRAPHIC | Zero-knowledge: inference proven correct without revealing model weights and/or inputs | EZKL project description, grounded |
+| Confidentiality | CRYPTOGRAPHIC | Zero-knowledge: inference proven correct without revealing model weights and/or inputs. This covers the proof transcript, not the prover's execution: a co-resident process on a hosted prover recovered model architecture (not weights) from cache contention in EZKL 23.0.5 | EZKL project description, grounded; execution caveat from arXiv 2611.39602 (preprint), grounded in that paper, not reproduced here |
 | Lineage | EXTERNAL PAPER | Two hops: EZKL names Halo2; Halo2's design book cites PLONK | EZKL README + Halo2 design book, grounded |
 | Maturity | LIVE | Active, widely used reference implementation; audit status not checked | Inferred, not independently verified this pass |
 | On-chain | EXISTING CHAINS | No chain of its own; generates Solidity verifier contracts for EVM chains | EZKL project description, grounded |
@@ -970,6 +970,21 @@ it's dropped rather than asserted.
 - Relies on a trusted-setup ceremony for KZG (weaker trust assumption
   than a fully transparent setup); this is a direct consequence of
   choosing KZG over Halo2's original commitment scheme.
+- Zero knowledge protects the proof transcript, not the prover's own
+  execution. arXiv 2611.39602 ("ZKCache", preprint, submitted
+  2026-11-29) runs an unprivileged Prime+Probe cache attack from a
+  process co-resident with the prover, against EZKL 23.0.5 (the latest
+  tag as of this check) under native CPU proving. On EZKL it recovers
+  operator types with 99.4% (VGG16) and 98.8% (ResNet-18) accuracy,
+  hyperparameters with 95.6% and 94.1%, and the exact ResNet-18 topology
+  in 26 of 30 trials (paper's Table III). It does not recover weights or inputs, does not touch
+  Halo2 soundness, and does not matter where the circuit shape is
+  public anyway; it matters for a hosted proving service that treats
+  the architecture as confidential. The authors say they disclosed to
+  the EZKL team and are coordinating on mitigations; no EZKL release
+  addressing it was found. Their proposed compiler defense was
+  prototyped on TeleSparse (53% overhead), not EZKL. Grounded in the
+  paper only; not reproduced here.
 - This entry did not independently verify audit status, current proof
   latency numbers, or maximum practical model size; flag these as
   open follow-ups rather than treating the matrix as complete.
@@ -5180,6 +5195,114 @@ it as settled). The universality property of PLONK (one SRS per size
 bound, not per circuit) is part of why a general-purpose tool like
 EZKL, which has to support arbitrary ONNX graphs rather than one fixed
 circuit, is practical at all.
+
+========================================================================
+FILE: watch/log/2026-12-01.md
+========================================================================
+
+---
+date: 2026-12-01
+time: "17:00+03:00"
+kind: daily
+new_items_found: 5
+matrix_impacting: 1
+filed_related_only: 4
+---
+
+## What happened
+
+Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos
+since `last_run` (2026-11-30T17:10+03:00). One arXiv paper attacks EZKL
+directly and adds a known limitation to systems/ezkl.md (below). Four
+papers are filed as related only. No foundation file changed.
+
+- **ZKCache: cache side-channel attacks on ZKML provers** (arXiv
+  2611.39602, submitted 2026-11-29), read in full against
+  systems/ezkl.md. An unprivileged process co-resident with the prover,
+  with no shared memory and no privileged counters, recovers a model's
+  architecture from cache contention during proof generation. The
+  paper targets EZKL 23.0.5 (still EZKL's latest tag) and TeleSparse
+  1.0.0 under native CPU proving. On EZKL it recovers operator types
+  with 98.8 to 99.4% accuracy, hyperparameters with 94.1 to 95.6%, and
+  the exact ResNet-18 topology in 26 of 30 trials. It does not recover
+  weights or inputs and does not affect Halo2 soundness; the authors
+  say it matters only where the architecture itself is meant to stay
+  private, such as a hosted proving service. They report disclosing to
+  the EZKL team, and EZKL's repo has no commits or tags in the window.
+  **Edit:** systems/ezkl.md gets a new Known limitations entry and a
+  qualifier on the Confidentiality axis Detail (the zero-knowledge
+  property covers the proof transcript, not the prover's execution).
+  The Confidentiality class stays CRYPTOGRAPHIC, since weights and
+  inputs are not shown to leak. No Property matrix row changes. The
+  claim is grounded in the paper only and was not reproduced here.
+- **IACR ePrint:** 17 new papers (2026/3091 to 2026/3107). One is
+  filed as related (below). Set aside: Cryptanalytic extraction of a
+  full Transformer block from black-box queries (2026/3107), which is
+  model extraction, not a tracked field; fair exchange of computation
+  over a committed dataset (2026/3093), with no ML or tracked-system
+  tie; and the rest (post-quantum signatures, lattice and isogeny
+  cryptanalysis, secret sharing, fault attacks), outside the tracked
+  fields.
+- **arXiv cs.CR / cs.LG / cs.DC:** the Tuesday 1 December batch (68
+  cs.CR, 282 cs.LG, 19 cs.DC new submissions, plus cross-lists). Apart
+  from ZKCache, three items were kept (below). Set aside: a symbolic
+  verifier for floating-point Laplace and snapping mechanisms
+  (2611.41787), which changes nothing in systems/opacus.md;
+  blockchain-registered model sharing over IPFS (2611.38874) and Merkle
+  trees for dataset integrity (2611.38890), which are generic; a
+  weights-only LLM lineage distance (2611.41556), which is not
+  ownership fingerprinting as Sentient OML uses it; watermarking papers
+  (2611.39688, 2611.39168, 2611.41706), which are not C2PA provenance;
+  and federated learning papers with no secure-aggregation or DP
+  mechanism.
+- **Other tracked repos:** 17 of the 18 could be read over anonymous
+  git. dstack merged OS build updates (stargz-snapshotter, CNI, Sysbox),
+  a guest-agent restart fix (#1687), dependency bumps, and a docs line
+  for `requirements.platforms` in app-compose (#1696). None changes the
+  key-release or attestation path, and the latest release is still
+  `v0.6.6`, so the open SEV-SNP and key-release rechecks from earlier
+  runs are still waiting on a release. Prime Intellect's `prime` tagged
+  CLI v0.27.1 (prime-rl recipe overlays, sandbox checkpoint totals),
+  which does not touch the decentralized-training mechanism. Flower
+  merged federation-namespace CLI work (#8617, #8642), with nothing
+  touching secure aggregation or DP. uAgents merged error-handling and
+  storage-config fixes (#984 to #986). CCF merged a heartbeat fix for
+  retired primaries (#8894) and CI changes, below the bar. The other
+  repos have no commits or tags in the window.
+- **Other sources:** no new TEE attack disclosure, C2PA specification
+  or Verified-zkEVM milestone was found in the sources above. Web
+  searches were not run this time. The open manual checks (a C2PA 2.5
+  release, AMD-SB-3059, AMD-SB-3061 and NEAR AI's own incident report)
+  are still open.
+- **ritual-net/infernet-node is still unreadable,** for the
+  thirty-eighth run in a row, with the same credentials prompt as a
+  non-existent repo. systems/ritual.md is left unchanged. This still
+  needs a manual check.
+
+### Related, not yet tied to a tracked system
+
+- **Cryptanalysis of checksum-based verifiable homomorphic encryption**
+  (ePrint 2026/3092): forgery attacks on DataSeal's secret-checksum
+  verification of encrypted matrix operations, plus a repaired variant
+  with a soundness proof. Field: FHE for ML; Concrete-ML makes no
+  verifiability claim, so nothing tracked is affected.
+- **A link budget for multi-datacenter DiLoCo training** (arXiv
+  2611.39038): in simulation, outer-loop updates over long-haul fiber
+  need about 5 bits per value and tolerate 2% of rounds lost. Field:
+  low-communication decentralized training (DiLoCo lineage).
+- **Exact unlearning for written networks, and why output scores cannot
+  prove forgetting** (arXiv 2611.41496): proves no output-only test can
+  show that data was removed from a gradient-trained network. Field:
+  verifiable unlearning; this bounds statistical audits, not the SNARK
+  approach in foundations/verifiable-unlearning.md.
+- **TOPF: token-probability fingerprinting for LLM ownership** (arXiv
+  2611.41162): passive black-box ownership verification from
+  token-level probabilities. Field: model ownership, which Sentient OML
+  addresses with embedded fingerprints instead.
+
+## Next run
+
+2026-12-02, 17:00 +03:00 (14:00 UTC).
 
 ========================================================================
 FILE: watch/log/2026-11-30.md

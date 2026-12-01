@@ -3,7 +3,7 @@ name: EZKL
 field: ZKML / verifiable inference
 category: verifiable-inference
 foundation: foundations/zkml.md
-last_updated: 2026-10-20
+last_updated: 2026-12-01
 confidence: grounded (proving-system lineage); inferred (some matrix cells)
 website: "https://github.com/zkonduit/ezkl"
 ---
@@ -73,7 +73,7 @@ it's dropped rather than asserted.
 |---|---|---|---|
 | Correctness | PROOF | Halo2 zero-knowledge proof of the inference; verifiers run in the EVM, a browser, or on-device | EZKL README, grounded |
 | Trust rests on | MATH + SETUP | Cryptographic soundness plus a KZG structured reference string (SRS/ptau) from a setup ceremony | docs.ezkl.xyz/getting-started/setup, grounded |
-| Confidentiality | CRYPTOGRAPHIC | Zero-knowledge: inference proven correct without revealing model weights and/or inputs | EZKL project description, grounded |
+| Confidentiality | CRYPTOGRAPHIC | Zero-knowledge: inference proven correct without revealing model weights and/or inputs. This covers the proof transcript, not the prover's execution: a co-resident process on a hosted prover recovered model architecture (not weights) from cache contention in EZKL 23.0.5 | EZKL project description, grounded; execution caveat from arXiv 2611.39602 (preprint), grounded in that paper, not reproduced here |
 | Lineage | EXTERNAL PAPER | Two hops: EZKL names Halo2; Halo2's design book cites PLONK | EZKL README + Halo2 design book, grounded |
 | Maturity | LIVE | Active, widely used reference implementation; audit status not checked | Inferred, not independently verified this pass |
 | On-chain | EXISTING CHAINS | No chain of its own; generates Solidity verifier contracts for EVM chains | EZKL project description, grounded |
@@ -85,6 +85,21 @@ it's dropped rather than asserted.
 - Relies on a trusted-setup ceremony for KZG (weaker trust assumption
   than a fully transparent setup); this is a direct consequence of
   choosing KZG over Halo2's original commitment scheme.
+- Zero knowledge protects the proof transcript, not the prover's own
+  execution. arXiv 2611.39602 ("ZKCache", preprint, submitted
+  2026-11-29) runs an unprivileged Prime+Probe cache attack from a
+  process co-resident with the prover, against EZKL 23.0.5 (the latest
+  tag as of this check) under native CPU proving. On EZKL it recovers
+  operator types with 99.4% (VGG16) and 98.8% (ResNet-18) accuracy,
+  hyperparameters with 95.6% and 94.1%, and the exact ResNet-18 topology
+  in 26 of 30 trials (paper's Table III). It does not recover weights or inputs, does not touch
+  Halo2 soundness, and does not matter where the circuit shape is
+  public anyway; it matters for a hosted proving service that treats
+  the architecture as confidential. The authors say they disclosed to
+  the EZKL team and are coordinating on mitigations; no EZKL release
+  addressing it was found. Their proposed compiler defense was
+  prototyped on TeleSparse (53% overhead), not EZKL. Grounded in the
+  paper only; not reproduced here.
 - This entry did not independently verify audit status, current proof
   latency numbers, or maximum practical model size; flag these as
   open follow-ups rather than treating the matrix as complete.
