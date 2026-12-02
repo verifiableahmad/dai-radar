@@ -3,7 +3,7 @@ name: Phala (dstack)
 field: Confidential computing (TEE) for AI inference
 category: private-compute
 foundation: foundations/tee-remote-attestation.md
-last_updated: 2026-10-27
+last_updated: 2026-12-02
 confidence: grounded (architecture, per dstack repo); inferred (foundation lineage)
 website: "https://phala.com"
 ---
@@ -25,9 +25,18 @@ remote attestation. Products: Phala Cloud (deploy TEE apps), dstack
   before releasing keys under policies defined in on-chain smart contracts,
   a **Gateway** (TLS termination, RA-TLS internally), and a **VMM** on
   bare-metal TDX hosts.
-- Platforms: bare-metal Intel TDX (production path), AMD SEV-SNP
-  (experimental), GCP Confidential VMs, AWS Nitro, and NVIDIA H100 /
-  Blackwell confidential GPUs.
+- Release v0.6.7 (2026-12-01) adds two opt-in key-release modes beside
+  that default. The KMS `auth-eth` server can forward app authorization
+  to an external service (`APP_AUTH_URL`); the KMS-owned policy (operation
+  scope, root epoch, OS image) is still checked on chain first. A
+  `tdx-seal` key provider derives a CVM's keys from TDX hardware sealing
+  (`TDG.MR.KEY.GET`) with no KMS involved; the docs say it is meant for
+  CVMs that must recover on their own, such as a KMS CVM, and that
+  application CVMs normally keep using the KMS.
+- Platforms: bare-metal Intel TDX and bare-metal AMD SEV-SNP (no longer
+  experimental as of v0.6.7, GPU workloads included; SEV-SNP in public
+  clouds stays unsupported), GCP Confidential VMs, AWS Nitro, and NVIDIA
+  H100 / Blackwell confidential GPUs.
 - Governance: dstack is a Linux Foundation Confidential Computing
   Consortium project; the repo includes a zkSecurity audit.
 
@@ -41,8 +50,8 @@ TEE-attestation mechanism only.
 
 | Property | Current value | Source |
 |---|---|---|
-| Isolation | Intel TDX CVMs (+ NVIDIA CC GPUs) | dstack README |
-| Key release | KMS in TEE, policy on-chain | dstack README |
+| Isolation | Intel TDX or AMD SEV-SNP CVMs on bare metal (+ NVIDIA CC GPUs) | dstack README and CHANGELOG, v0.6.7 |
+| Key release | KMS in TEE, policy on-chain (default); since v0.6.7, opt-in delegation of app authorization to an off-chain service (KMS-owned policy still on chain), or `tdx-seal` keys from TDX hardware sealing with no KMS | dstack README; CHANGELOG 0.6.7; auth-eth README; docs/tdx-seal-key-provider.md |
 | Audit | zkSecurity (PDF in repo) | dstack README |
 | Production users | OpenRouter, NEAR AI (as claimed by the repo) | dstack README |
 | Overhead | ~2-5% CPU for TDX (general claim, not benchmarked on the page) | dstack FAQ |
@@ -53,7 +62,7 @@ TEE-attestation mechanism only.
 |---|---|---|---|
 | Correctness | ATTESTATION | Guest agent issues TDX quotes; a KMS in its own TEE verifies them before releasing keys | dstack README, grounded |
 | Trust rests on | HARDWARE VENDOR | Hardware vendors' attestation; side channels on TDX/SEV are out of scope | dstack README, grounded |
-| Confidentiality | HARDWARE ENCLAVE | Workloads in confidential VMs (Intel TDX) with NVIDIA confidential GPUs | dstack README, grounded |
+| Confidentiality | HARDWARE ENCLAVE | Workloads in confidential VMs (Intel TDX, or AMD SEV-SNP on bare metal) with NVIDIA confidential GPUs | dstack README (v0.6.7), grounded |
 | Lineage | NONE FOUND | No paper cited; the link to Intel SGX Explained is inferred from the shared TEE-attestation mechanism | dstack README, inferred link |
 | Maturity | LIVE | Phala Cloud product; production users OpenRouter and NEAR AI (self-reported); zkSecurity audit in repo | dstack README, grounded |
 | On-chain | OPEN QUESTION | Key-release policies live in on-chain contracts; which chain, and the network-level story, weren't verified | dstack README; network side unverified, inferred |
@@ -62,6 +71,15 @@ TEE-attestation mechanism only.
 
 - Trust roots in hardware vendors' attestation; side-channel attacks on
   TDX/SEV are out of scope of dstack's guarantees.
+- On AMD SEV-SNP, dstack has no runtime measurement register, so there is
+  no per-boot record such as TDX's `gpu-attestation` event; the
+  `HOST_DATA`-bound launch document and the measured, fail-closed GPU gate
+  give the boot-time guarantee instead (docs/security/security-model.md,
+  v0.6.7).
+- With delegated app authorization (`APP_AUTH_URL`), the app-identity
+  decision rests on the delegate service, not the on-chain `DstackApp`
+  contract; the auth-eth README says to configure only a delegate trusted
+  to make those decisions.
 - Phala's docs index gave no token, chain, or limitations details; the
   network-level (non-dstack) story was not verified in this pass.
 - Production users listed are self-reported by the repo.

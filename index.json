@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T14:11:02+00:00",
+  "generated_at": "2026-12-02T14:12:18+00:00",
   "systems": [
     {
       "path": "systems/akash-network.md",
@@ -1026,7 +1026,7 @@
         "field": "ZKML / verifiable inference",
         "category": "verifiable-inference",
         "foundation": "foundations/zkml.md",
-        "last_updated": "2026-10-20",
+        "last_updated": "2026-12-02",
         "confidence": "grounded (proving-system lineage); inferred (some matrix cells)",
         "website": "https://github.com/zkonduit/ezkl"
       },
@@ -1127,10 +1127,11 @@
           ]
         },
         "Known limitations": {
-          "markdown": "- SRS/setup size scales with circuit complexity and can become a real\n  deployment cost for larger models.\n- Relies on a trusted-setup ceremony for KZG (weaker trust assumption\n  than a fully transparent setup); this is a direct consequence of\n  choosing KZG over Halo2's original commitment scheme.\n- This entry did not independently verify audit status, current proof\n  latency numbers, or maximum practical model size; flag these as\n  open follow-ups rather than treating the matrix as complete.",
+          "markdown": "- SRS/setup size scales with circuit complexity and can become a real\n  deployment cost for larger models.\n- Relies on a trusted-setup ceremony for KZG (weaker trust assumption\n  than a fully transparent setup); this is a direct consequence of\n  choosing KZG over Halo2's original commitment scheme.\n- Zero knowledge covers the proof transcript, not the proving host. ZKCache\n  (arXiv 2611.39602, full paper read) has an unprivileged process sharing\n  the CPU's last-level cache with an EZKL prover recover a private model's\n  architecture from cache contention during proof generation: operator\n  types and hyperparameters (99.4% / 95.6% on VGG16, 98.8% / 94.1% on\n  ResNet-18), and the exact ResNet-18 topology in 26 of 30 trials, from a\n  single trace. Weights and inputs are out of the paper's scope and were\n  not recovered. Measured on one bare-metal Intel i7-9700K host with fixed\n  core placement, which narrows how far the numbers carry; it matters only\n  where the architecture itself is meant to stay private (e.g. a hosted\n  proving service). The authors say they disclosed it to the EZKL team; the\n  compiler defense they propose (53% overhead, hides convolution\n  hyperparameters but not operator types) is theirs, and no EZKL\n  mitigation was found in the repo's commit history as of this check\n  (latest tag `v23.0.5`).\n- This entry did not independently verify audit status, current proof\n  latency numbers, or maximum practical model size; flag these as\n  open follow-ups rather than treating the matrix as complete.",
           "list": [
             "SRS/setup size scales with circuit complexity and can become a real deployment cost for larger models.",
             "Relies on a trusted-setup ceremony for KZG (weaker trust assumption than a fully transparent setup); this is a direct consequence of choosing KZG over Halo2's original commitment scheme.",
+            "Zero knowledge covers the proof transcript, not the proving host. ZKCache (arXiv 2611.39602, full paper read) has an unprivileged process sharing the CPU's last-level cache with an EZKL prover recover a private model's architecture from cache contention during proof generation: operator types and hyperparameters (99.4% / 95.6% on VGG16, 98.8% / 94.1% on ResNet-18), and the exact ResNet-18 topology in 26 of 30 trials, from a single trace. Weights and inputs are out of the paper's scope and were not recovered. Measured on one bare-metal Intel i7-9700K host with fixed core placement, which narrows how far the numbers carry; it matters only where the architecture itself is meant to stay private (e.g. a hosted proving service). The authors say they disclosed it to the EZKL team; the compiler defense they propose (53% overhead, hides convolution hyperparameters but not operator types) is theirs, and no EZKL mitigation was found in the repo's commit history as of this check (latest tag `v23.0.5`).",
             "This entry did not independently verify audit status, current proof latency numbers, or maximum practical model size; flag these as open follow-ups rather than treating the matrix as complete."
           ]
         }
@@ -3348,7 +3349,7 @@
         "field": "Confidential computing (TEE) for AI inference",
         "category": "private-compute",
         "foundation": "foundations/tee-remote-attestation.md",
-        "last_updated": "2026-10-27",
+        "last_updated": "2026-12-02",
         "confidence": "grounded (architecture, per dstack repo); inferred (foundation lineage)",
         "website": "https://phala.com"
       },
@@ -3357,10 +3358,11 @@
           "markdown": "Phala describes itself as a decentralized cloud for confidential\ncomputing: apps run in TEEs and the code and hardware can be verified by\nremote attestation. Products: Phala Cloud (deploy TEE apps), dstack\n(open-source runtime), and GPU TEE for confidential AI."
         },
         "Architecture summary": {
-          "markdown": "- **dstack** runs Docker Compose workloads in confidential VMs. Components:\n  a **Guest Agent** (generates TDX attestation quotes, provisions per-app\n  keys, encrypts storage), a **KMS** in its own TEE that verifies quotes\n  before releasing keys under policies defined in on-chain smart contracts,\n  a **Gateway** (TLS termination, RA-TLS internally), and a **VMM** on\n  bare-metal TDX hosts.\n- Platforms: bare-metal Intel TDX (production path), AMD SEV-SNP\n  (experimental), GCP Confidential VMs, AWS Nitro, and NVIDIA H100 /\n  Blackwell confidential GPUs.\n- Governance: dstack is a Linux Foundation Confidential Computing\n  Consortium project; the repo includes a zkSecurity audit.",
+          "markdown": "- **dstack** runs Docker Compose workloads in confidential VMs. Components:\n  a **Guest Agent** (generates TDX attestation quotes, provisions per-app\n  keys, encrypts storage), a **KMS** in its own TEE that verifies quotes\n  before releasing keys under policies defined in on-chain smart contracts,\n  a **Gateway** (TLS termination, RA-TLS internally), and a **VMM** on\n  bare-metal TDX hosts.\n- Release v0.6.7 (2026-12-01) adds two opt-in key-release modes beside\n  that default. The KMS `auth-eth` server can forward app authorization\n  to an external service (`APP_AUTH_URL`); the KMS-owned policy (operation\n  scope, root epoch, OS image) is still checked on chain first. A\n  `tdx-seal` key provider derives a CVM's keys from TDX hardware sealing\n  (`TDG.MR.KEY.GET`) with no KMS involved; the docs say it is meant for\n  CVMs that must recover on their own, such as a KMS CVM, and that\n  application CVMs normally keep using the KMS.\n- Platforms: bare-metal Intel TDX and bare-metal AMD SEV-SNP (no longer\n  experimental as of v0.6.7, GPU workloads included; SEV-SNP in public\n  clouds stays unsupported), GCP Confidential VMs, AWS Nitro, and NVIDIA\n  H100 / Blackwell confidential GPUs.\n- Governance: dstack is a Linux Foundation Confidential Computing\n  Consortium project; the repo includes a zkSecurity audit.",
           "list": [
             "**dstack** runs Docker Compose workloads in confidential VMs. Components: a **Guest Agent** (generates TDX attestation quotes, provisions per-app keys, encrypts storage), a **KMS** in its own TEE that verifies quotes before releasing keys under policies defined in on-chain smart contracts, a **Gateway** (TLS termination, RA-TLS internally), and a **VMM** on bare-metal TDX hosts.",
-            "Platforms: bare-metal Intel TDX (production path), AMD SEV-SNP (experimental), GCP Confidential VMs, AWS Nitro, and NVIDIA H100 / Blackwell confidential GPUs.",
+            "Release v0.6.7 (2026-12-01) adds two opt-in key-release modes beside that default. The KMS `auth-eth` server can forward app authorization to an external service (`APP_AUTH_URL`); the KMS-owned policy (operation scope, root epoch, OS image) is still checked on chain first. A `tdx-seal` key provider derives a CVM's keys from TDX hardware sealing (`TDG.MR.KEY.GET`) with no KMS involved; the docs say it is meant for CVMs that must recover on their own, such as a KMS CVM, and that application CVMs normally keep using the KMS.",
+            "Platforms: bare-metal Intel TDX and bare-metal AMD SEV-SNP (no longer experimental as of v0.6.7, GPU workloads included; SEV-SNP in public clouds stays unsupported), GCP Confidential VMs, AWS Nitro, and NVIDIA H100 / Blackwell confidential GPUs.",
             "Governance: dstack is a Linux Foundation Confidential Computing Consortium project; the repo includes a zkSecurity audit."
           ]
         },
@@ -3368,17 +3370,17 @@
           "markdown": "No paper is cited in Phala's docs or the dstack repo. Lineage to\n`foundations/tee-remote-attestation.md` is **inferred** from the shared\nTEE-attestation mechanism only."
         },
         "Property matrix": {
-          "markdown": "| Property | Current value | Source |\n|---|---|---|\n| Isolation | Intel TDX CVMs (+ NVIDIA CC GPUs) | dstack README |\n| Key release | KMS in TEE, policy on-chain | dstack README |\n| Audit | zkSecurity (PDF in repo) | dstack README |\n| Production users | OpenRouter, NEAR AI (as claimed by the repo) | dstack README |\n| Overhead | ~2-5% CPU for TDX (general claim, not benchmarked on the page) | dstack FAQ |",
+          "markdown": "| Property | Current value | Source |\n|---|---|---|\n| Isolation | Intel TDX or AMD SEV-SNP CVMs on bare metal (+ NVIDIA CC GPUs) | dstack README and CHANGELOG, v0.6.7 |\n| Key release | KMS in TEE, policy on-chain (default); since v0.6.7, opt-in delegation of app authorization to an off-chain service (KMS-owned policy still on chain), or `tdx-seal` keys from TDX hardware sealing with no KMS | dstack README; CHANGELOG 0.6.7; auth-eth README; docs/tdx-seal-key-provider.md |\n| Audit | zkSecurity (PDF in repo) | dstack README |\n| Production users | OpenRouter, NEAR AI (as claimed by the repo) | dstack README |\n| Overhead | ~2-5% CPU for TDX (general claim, not benchmarked on the page) | dstack FAQ |",
           "table": [
             {
               "Property": "Isolation",
-              "Current value": "Intel TDX CVMs (+ NVIDIA CC GPUs)",
-              "Source": "dstack README"
+              "Current value": "Intel TDX or AMD SEV-SNP CVMs on bare metal (+ NVIDIA CC GPUs)",
+              "Source": "dstack README and CHANGELOG, v0.6.7"
             },
             {
               "Property": "Key release",
-              "Current value": "KMS in TEE, policy on-chain",
-              "Source": "dstack README"
+              "Current value": "KMS in TEE, policy on-chain (default); since v0.6.7, opt-in delegation of app authorization to an off-chain service (KMS-owned policy still on chain), or `tdx-seal` keys from TDX hardware sealing with no KMS",
+              "Source": "dstack README; CHANGELOG 0.6.7; auth-eth README; docs/tdx-seal-key-provider.md"
             },
             {
               "Property": "Audit",
@@ -3398,7 +3400,7 @@
           ]
         },
         "Comparison axes": {
-          "markdown": "| Axis | Class | Detail | Source |\n|---|---|---|---|\n| Correctness | ATTESTATION | Guest agent issues TDX quotes; a KMS in its own TEE verifies them before releasing keys | dstack README, grounded |\n| Trust rests on | HARDWARE VENDOR | Hardware vendors' attestation; side channels on TDX/SEV are out of scope | dstack README, grounded |\n| Confidentiality | HARDWARE ENCLAVE | Workloads in confidential VMs (Intel TDX) with NVIDIA confidential GPUs | dstack README, grounded |\n| Lineage | NONE FOUND | No paper cited; the link to Intel SGX Explained is inferred from the shared TEE-attestation mechanism | dstack README, inferred link |\n| Maturity | LIVE | Phala Cloud product; production users OpenRouter and NEAR AI (self-reported); zkSecurity audit in repo | dstack README, grounded |\n| On-chain | OPEN QUESTION | Key-release policies live in on-chain contracts; which chain, and the network-level story, weren't verified | dstack README; network side unverified, inferred |",
+          "markdown": "| Axis | Class | Detail | Source |\n|---|---|---|---|\n| Correctness | ATTESTATION | Guest agent issues TDX quotes; a KMS in its own TEE verifies them before releasing keys | dstack README, grounded |\n| Trust rests on | HARDWARE VENDOR | Hardware vendors' attestation; side channels on TDX/SEV are out of scope | dstack README, grounded |\n| Confidentiality | HARDWARE ENCLAVE | Workloads in confidential VMs (Intel TDX, or AMD SEV-SNP on bare metal) with NVIDIA confidential GPUs | dstack README (v0.6.7), grounded |\n| Lineage | NONE FOUND | No paper cited; the link to Intel SGX Explained is inferred from the shared TEE-attestation mechanism | dstack README, inferred link |\n| Maturity | LIVE | Phala Cloud product; production users OpenRouter and NEAR AI (self-reported); zkSecurity audit in repo | dstack README, grounded |\n| On-chain | OPEN QUESTION | Key-release policies live in on-chain contracts; which chain, and the network-level story, weren't verified | dstack README; network side unverified, inferred |",
           "table": [
             {
               "Axis": "Correctness",
@@ -3415,8 +3417,8 @@
             {
               "Axis": "Confidentiality",
               "Class": "HARDWARE ENCLAVE",
-              "Detail": "Workloads in confidential VMs (Intel TDX) with NVIDIA confidential GPUs",
-              "Source": "dstack README, grounded"
+              "Detail": "Workloads in confidential VMs (Intel TDX, or AMD SEV-SNP on bare metal) with NVIDIA confidential GPUs",
+              "Source": "dstack README (v0.6.7), grounded"
             },
             {
               "Axis": "Lineage",
@@ -3439,9 +3441,11 @@
           ]
         },
         "Known limitations": {
-          "markdown": "- Trust roots in hardware vendors' attestation; side-channel attacks on\n  TDX/SEV are out of scope of dstack's guarantees.\n- Phala's docs index gave no token, chain, or limitations details; the\n  network-level (non-dstack) story was not verified in this pass.\n- Production users listed are self-reported by the repo.",
+          "markdown": "- Trust roots in hardware vendors' attestation; side-channel attacks on\n  TDX/SEV are out of scope of dstack's guarantees.\n- On AMD SEV-SNP, dstack has no runtime measurement register, so there is\n  no per-boot record such as TDX's `gpu-attestation` event; the\n  `HOST_DATA`-bound launch document and the measured, fail-closed GPU gate\n  give the boot-time guarantee instead (docs/security/security-model.md,\n  v0.6.7).\n- With delegated app authorization (`APP_AUTH_URL`), the app-identity\n  decision rests on the delegate service, not the on-chain `DstackApp`\n  contract; the auth-eth README says to configure only a delegate trusted\n  to make those decisions.\n- Phala's docs index gave no token, chain, or limitations details; the\n  network-level (non-dstack) story was not verified in this pass.\n- Production users listed are self-reported by the repo.",
           "list": [
             "Trust roots in hardware vendors' attestation; side-channel attacks on TDX/SEV are out of scope of dstack's guarantees.",
+            "On AMD SEV-SNP, dstack has no runtime measurement register, so there is no per-boot record such as TDX's `gpu-attestation` event; the `HOST_DATA`-bound launch document and the measured, fail-closed GPU gate give the boot-time guarantee instead (docs/security/security-model.md, v0.6.7).",
+            "With delegated app authorization (`APP_AUTH_URL`), the app-identity decision rests on the delegate service, not the on-chain `DstackApp` contract; the auth-eth README says to configure only a delegate trusted to make those decisions.",
             "Phala's docs index gave no token, chain, or limitations details; the network-level (non-dstack) story was not verified in this pass.",
             "Production users listed are self-reported by the repo."
           ]
@@ -5509,6 +5513,42 @@
   ],
   "watch_log": [
     {
+      "path": "watch/log/2026-12-02.md",
+      "frontmatter": {
+        "date": "2026-12-02",
+        "time": "17:00+03:00",
+        "kind": "daily",
+        "new_items_found": "10",
+        "matrix_impacting": "2",
+        "filed_related_only": "8"
+      },
+      "sections": {
+        "What happened": {
+          "markdown": "Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos\nsince `last_run` (2026-11-30T17:10+03:00). No 2026-12-01 run landed, so\nthis window covers two days. Two items change a system file: dstack\nreleased v0.6.7, which carries the SEV-SNP status change and the\nkey-release changes that earlier runs were holding until a release, and\nan arXiv paper (ZKCache) reports a cache side-channel attack evaluated\ndirectly on EZKL. Eight more items are filed as related only.\n\n- **dstack v0.6.7, edited systems/phala-dstack.md:** tagged 2026-12-01.\n  The tagged README now lists bare-metal AMD SEV-SNP as \"Available\", and\n  the 0.6.7 CHANGELOG says \"AMD SEV-SNP on bare metal is no longer\n  experimental\", GPU workloads included, with SEV-SNP in public clouds\n  still unsupported. As the 2026-11-26 run said it would once a release\n  carried it, the Architecture summary drops \"(experimental)\", and the\n  Isolation row and the Confidentiality axis's Detail now name SEV-SNP on\n  bare metal. The same release ships delegated app authorization in the\n  KMS `auth-eth` server (`APP_AUTH_URL`, #1648; the KMS-owned policy is\n  still checked on chain first) and a `tdx-seal` key provider that derives\n  keys from TDX hardware sealing with no KMS. Its docs say it is meant for\n  CVMs such as a KMS CVM, while application CVMs normally keep the KMS.\n  Both are opt-in, so the Key release row keeps \"KMS in TEE, policy\n  on-chain\" as the default and adds the two modes. Two Known limitations\n  were added: SEV-SNP has no runtime measurement register in dstack, so no\n  per-boot record (docs/security/security-model.md); and with a delegate\n  configured, app authorization rests on that service, not the\n  `DstackApp` contract. Classes on the Comparison axes are unchanged. Also\n  in 0.6.7: the app key epoch is measured (#1694), the guest authenticates\n  the KMS before it sends a launch ticket (#1656), a new SEV-SNP disk is\n  sealed to the running TCB, and Secure TSC is used for SNP guests. None\n  of these changes another matrix row.\n- **ZKCache (arXiv 2611.39602), edited systems/ezkl.md:** read in full.\n  An unprivileged process that shares only the last-level cache with an\n  EZKL or TeleSparse prover recovers the private model's operator types\n  and hyperparameters during proof generation, from a single trace (EZKL:\n  99.4% / 95.6% on VGG16, 98.8% / 94.1% on ResNet-18; exact ResNet-18\n  topology in 26 of 30 trials). The paper is explicit that it does not\n  break Halo2 soundness or the proof's zero knowledge, and does not\n  recover weights or inputs. All results are from one bare-metal i7-9700K\n  host with pinned cores. The Confidentiality axis (\"without revealing\n  model weights and/or inputs\") still holds, so its class is unchanged. A\n  Known limitations entry now says zero knowledge covers the transcript,\n  not the proving host, where the architecture itself is meant to stay\n  private. The authors say they disclosed it to the EZKL team; no\n  mitigation was found in EZKL's commit history (latest tag `v23.0.5`).\n- **IACR ePrint:** 30 new papers, 2026/3091 to 2026/3120. They carry\n  \"last updated\" dates of 2026-11-28 and 2026-11-29 but were not online\n  when the 2026-11-30 run checked. One is filed below. Set aside:\n  transformer and CNN parameter extraction (2026/3107, 2026/3110), on the\n  same grounds as 2026/3082 on 2026-11-29; fair exchange of computation\n  over a private dataset (2026/3093), with no ML claim; homomorphic genome\n  search (2026/3114); and work on signatures, isogenies, lattices, PQC\n  fault attacks and symmetric primitives.\n- **arXiv cs.CR / cs.LG / cs.DC:** the Tuesday 1 December (68 cs.CR, 282\n  cs.LG, 19 cs.DC new submissions) and Wednesday 2 December (56, 189, 18)\n  batches, plus cross-lists. Besides ZKCache, seven items are filed below.\n  Set aside: DP theory and an \u03b5-DP checker for floating-point code\n  (2611.39725, 2611.38585, 2611.41787), which change nothing in\n  systems/opacus.md's Guarantee row; watermarking papers (2611.39688,\n  2611.41706, 2612.01318), which are not C2PA provenance; RISC-V TEEs for\n  robotics (2612.00754); gossip and communication-efficient training with\n  no decentralized-trust mechanism; and FL papers with no\n  secure-aggregation or DP mechanism.\n- **Other tracked repos:** 17 of the 18 could be read over anonymous git.\n  Prime Intellect's `prime` released CLI v0.27.1, v0.28.0 and v0.29.0\n  (pipelines, Hub publishing, on-demand capacity), which do not touch the\n  decentralized-training mechanism. Flower merged Agent ID format changes\n  (#8648, #8651) and a browser signup URL (#8635), none touching secure\n  aggregation or DP. tinfoil-cli tagged `v0.19.27` (a config dependency\n  update, #202). uAgents merged fixes (#984, #985, #986) and PySyft a docs\n  change (#9657). The other repos have no commits or tags in the window.\n- **Other sources:** web searches found no new TEE attack disclosure, no\n  C2PA specification newer than the versions logged by earlier runs, and\n  no new Verified-zkEVM milestone. amd.com, c2pa.org, spec.c2pa.org,\n  verified-zkevm.org and near.ai could not be reached from this runner.\n  The open manual checks (a C2PA 2.5 release, AMD-SB-3059, AMD-SB-3061\n  and NEAR AI's own incident report) are still open.\n- **ritual-net/infernet-node is still unreadable,** for the\n  thirty-eighth run in a row, with the same credentials prompt as a\n  non-existent repo. systems/ritual.md is left unchanged. This still\n  needs a manual check.\n\n### Related, not yet tied to a tracked system\n\n- **zk-Sable: per-client ZK proofs of batched LLM inference** (arXiv\n  2612.01392): turns a non-ZK batch proof into a proof of about 0.8 MiB\n  per client that hides other clients' prompts and replies, with public\n  weights. Field: ZKML / verifiable LLM inference.\n- **Verifiable tabular foundation models** (arXiv 2612.00649): a custom\n  SNARK for TabPFN v2 classification, with a separate proof of the\n  in-context-learning step. Field: ZKML.\n- **ViSA: verifiable DP for secure aggregation** (arXiv 2612.01647): a\n  three-server protocol that makes distributed-DP noise verifiable\n  against a malicious server colluding with clients. Field: secure\n  aggregation and DP, as in Flower's SecAgg+; a research protocol, not a\n  change to any tracked system.\n- **BlockGuard: selective HE aggregation for FL** (arXiv 2612.00377):\n  block-sharded, selectively encrypted aggregation of FL updates on\n  serverless functions. Field: federated learning aggregation.\n- **Vsock-net** (arXiv 2612.02371): removes the guest TCP/IP stack from a\n  confidential VM's TCB by proxying network I/O over virtio-vsock (KVM\n  prototype). Field: TEE / confidential VM hardening.\n- **COAST: homomorphic softmax** (arXiv 2612.00710): a low-depth softmax\n  under FHE with a stated error bound, compared against THOR. Field: FHE\n  for ML; the abstract does not name Concrete ML or TFHE.\n- **DiLoCo for MoE pretraining** (arXiv 2612.01273): at 78M parameters\n  and 2 to 4 workers, infrequent synchronization keeps routers aligned\n  and adds little loss. Field: decentralized training, under the DiLoCo\n  lineage in foundations/; small scale, no system claim changes.\n- **Cryptanalysis of checksum-based verifiable HE** (ePrint 2026/3092):\n  forgery attacks on DataSeal's checksums for matrix operations, with a\n  repaired scheme that keeps the checksums client-private. Field:\n  verifiable FHE; follows 2026/3047, filed on 2026-11-27.",
+          "list": [
+            "**dstack v0.6.7, edited systems/phala-dstack.md:** tagged 2026-12-01. The tagged README now lists bare-metal AMD SEV-SNP as \"Available\", and the 0.6.7 CHANGELOG says \"AMD SEV-SNP on bare metal is no longer experimental\", GPU workloads included, with SEV-SNP in public clouds still unsupported. As the 2026-11-26 run said it would once a release carried it, the Architecture summary drops \"(experimental)\", and the Isolation row and the Confidentiality axis's Detail now name SEV-SNP on bare metal. The same release ships delegated app authorization in the KMS `auth-eth` server (`APP_AUTH_URL`, #1648; the KMS-owned policy is still checked on chain first) and a `tdx-seal` key provider that derives keys from TDX hardware sealing with no KMS. Its docs say it is meant for CVMs such as a KMS CVM, while application CVMs normally keep the KMS. Both are opt-in, so the Key release row keeps \"KMS in TEE, policy on-chain\" as the default and adds the two modes. Two Known limitations were added: SEV-SNP has no runtime measurement register in dstack, so no per-boot record (docs/security/security-model.md); and with a delegate configured, app authorization rests on that service, not the `DstackApp` contract. Classes on the Comparison axes are unchanged. Also in 0.6.7: the app key epoch is measured (#1694), the guest authenticates the KMS before it sends a launch ticket (#1656), a new SEV-SNP disk is sealed to the running TCB, and Secure TSC is used for SNP guests. None of these changes another matrix row.",
+            "**ZKCache (arXiv 2611.39602), edited systems/ezkl.md:** read in full. An unprivileged process that shares only the last-level cache with an EZKL or TeleSparse prover recovers the private model's operator types and hyperparameters during proof generation, from a single trace (EZKL: 99.4% / 95.6% on VGG16, 98.8% / 94.1% on ResNet-18; exact ResNet-18 topology in 26 of 30 trials). The paper is explicit that it does not break Halo2 soundness or the proof's zero knowledge, and does not recover weights or inputs. All results are from one bare-metal i7-9700K host with pinned cores. The Confidentiality axis (\"without revealing model weights and/or inputs\") still holds, so its class is unchanged. A Known limitations entry now says zero knowledge covers the transcript, not the proving host, where the architecture itself is meant to stay private. The authors say they disclosed it to the EZKL team; no mitigation was found in EZKL's commit history (latest tag `v23.0.5`).",
+            "**IACR ePrint:** 30 new papers, 2026/3091 to 2026/3120. They carry \"last updated\" dates of 2026-11-28 and 2026-11-29 but were not online when the 2026-11-30 run checked. One is filed below. Set aside: transformer and CNN parameter extraction (2026/3107, 2026/3110), on the same grounds as 2026/3082 on 2026-11-29; fair exchange of computation over a private dataset (2026/3093), with no ML claim; homomorphic genome search (2026/3114); and work on signatures, isogenies, lattices, PQC fault attacks and symmetric primitives.",
+            "**arXiv cs.CR / cs.LG / cs.DC:** the Tuesday 1 December (68 cs.CR, 282 cs.LG, 19 cs.DC new submissions) and Wednesday 2 December (56, 189, 18) batches, plus cross-lists. Besides ZKCache, seven items are filed below. Set aside: DP theory and an \u03b5-DP checker for floating-point code (2611.39725, 2611.38585, 2611.41787), which change nothing in systems/opacus.md's Guarantee row; watermarking papers (2611.39688, 2611.41706, 2612.01318), which are not C2PA provenance; RISC-V TEEs for robotics (2612.00754); gossip and communication-efficient training with no decentralized-trust mechanism; and FL papers with no secure-aggregation or DP mechanism.",
+            "**Other tracked repos:** 17 of the 18 could be read over anonymous git. Prime Intellect's `prime` released CLI v0.27.1, v0.28.0 and v0.29.0 (pipelines, Hub publishing, on-demand capacity), which do not touch the decentralized-training mechanism. Flower merged Agent ID format changes (#8648, #8651) and a browser signup URL (#8635), none touching secure aggregation or DP. tinfoil-cli tagged `v0.19.27` (a config dependency update, #202). uAgents merged fixes (#984, #985, #986) and PySyft a docs change (#9657). The other repos have no commits or tags in the window.",
+            "**Other sources:** web searches found no new TEE attack disclosure, no C2PA specification newer than the versions logged by earlier runs, and no new Verified-zkEVM milestone. amd.com, c2pa.org, spec.c2pa.org, verified-zkevm.org and near.ai could not be reached from this runner. The open manual checks (a C2PA 2.5 release, AMD-SB-3059, AMD-SB-3061 and NEAR AI's own incident report) are still open.",
+            "**ritual-net/infernet-node is still unreadable,** for the thirty-eighth run in a row, with the same credentials prompt as a non-existent repo. systems/ritual.md is left unchanged. This still needs a manual check. ### Related, not yet tied to a tracked system",
+            "**zk-Sable: per-client ZK proofs of batched LLM inference** (arXiv 2612.01392): turns a non-ZK batch proof into a proof of about 0.8 MiB per client that hides other clients' prompts and replies, with public weights. Field: ZKML / verifiable LLM inference.",
+            "**Verifiable tabular foundation models** (arXiv 2612.00649): a custom SNARK for TabPFN v2 classification, with a separate proof of the in-context-learning step. Field: ZKML.",
+            "**ViSA: verifiable DP for secure aggregation** (arXiv 2612.01647): a three-server protocol that makes distributed-DP noise verifiable against a malicious server colluding with clients. Field: secure aggregation and DP, as in Flower's SecAgg+; a research protocol, not a change to any tracked system.",
+            "**BlockGuard: selective HE aggregation for FL** (arXiv 2612.00377): block-sharded, selectively encrypted aggregation of FL updates on serverless functions. Field: federated learning aggregation.",
+            "**Vsock-net** (arXiv 2612.02371): removes the guest TCP/IP stack from a confidential VM's TCB by proxying network I/O over virtio-vsock (KVM prototype). Field: TEE / confidential VM hardening.",
+            "**COAST: homomorphic softmax** (arXiv 2612.00710): a low-depth softmax under FHE with a stated error bound, compared against THOR. Field: FHE for ML; the abstract does not name Concrete ML or TFHE.",
+            "**DiLoCo for MoE pretraining** (arXiv 2612.01273): at 78M parameters and 2 to 4 workers, infrequent synchronization keeps routers aligned and adds little loss. Field: decentralized training, under the DiLoCo lineage in foundations/; small scale, no system claim changes.",
+            "**Cryptanalysis of checksum-based verifiable HE** (ePrint 2026/3092): forgery attacks on DataSeal's checksums for matrix operations, with a repaired scheme that keeps the checksums client-private. Field: verifiable FHE; follows 2026/3047, filed on 2026-11-27."
+          ]
+        },
+        "Next run": {
+          "markdown": "2026-12-03, 17:00 +03:00 (14:00 UTC)."
+        }
+      }
+    },
+    {
       "path": "watch/log/2026-11-30.md",
       "frontmatter": {
         "date": "2026-11-30",
@@ -6642,9 +6682,9 @@
   ],
   "checkpoint": {
     "schedule": "daily 17:00 +03:00 (14:00 UTC), weekdays and weekends alike",
-    "last_run": "2026-11-30T17:10:00+03:00",
+    "last_run": "2026-12-02T17:11:00+03:00",
     "last_run_kind": "daily",
-    "next_run": "2026-12-01T17:00:00+03:00",
+    "next_run": "2026-12-03T17:00:00+03:00",
     "sources": [
       "IACR ePrint (new listings)",
       "arXiv cs.CR, cs.LG, cs.DC (new listings)",

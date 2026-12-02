@@ -78,6 +78,7 @@ Structured JSON of the same data: https://dai.misbar.tech/index.json
 
 ## Watch log
 
+- [2026-12-02](https://raw.githubusercontent.com/verifiableahmad/dai-radar/main/watch/log/2026-12-02.md)
 - [2026-11-30](https://raw.githubusercontent.com/verifiableahmad/dai-radar/main/watch/log/2026-11-30.md)
 - [2026-11-29](https://raw.githubusercontent.com/verifiableahmad/dai-radar/main/watch/log/2026-11-29.md)
 - [2026-11-28](https://raw.githubusercontent.com/verifiableahmad/dai-radar/main/watch/log/2026-11-28.md)
