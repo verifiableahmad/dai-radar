@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T14:11:14+00:00",
+  "generated_at": "2026-12-03T14:11:26+00:00",
   "systems": [
     {
       "path": "systems/akash-network.md",
@@ -6680,7 +6680,7 @@
   ],
   "checkpoint": {
     "schedule": "daily 17:00 +03:00 (14:00 UTC), weekdays and weekends alike",
-    "last_run": "2026-12-03T17:30:00+03:00",
+    "last_run": "2026-12-03T17:10:00+03:00",
     "last_run_kind": "daily",
     "next_run": "2026-12-04T17:00:00+03:00",
     "sources": [
