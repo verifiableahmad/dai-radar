@@ -3,7 +3,7 @@ name: EZKL
 field: ZKML / verifiable inference
 category: verifiable-inference
 foundation: foundations/zkml.md
-last_updated: 2026-10-20
+last_updated: 2026-12-04
 confidence: grounded (proving-system lineage); inferred (some matrix cells)
 website: "https://github.com/zkonduit/ezkl"
 ---
@@ -85,6 +85,22 @@ it's dropped rather than asserted.
 - Relies on a trusted-setup ceremony for KZG (weaker trust assumption
   than a fully transparent setup); this is a direct consequence of
   choosing KZG over Halo2's original commitment scheme.
+- Zero knowledge covers the proof, not the prover's execution. A
+  preprint (ZKCache, arXiv 2611.39602, submitted 2026-11-29, not peer
+  reviewed as of this check) reports that an unprivileged process
+  sharing a CPU with an EZKL prover can recover the model's
+  architecture (operator types, hyperparameters and graph) from cache
+  contention during proof generation; on EZKL it reports 99.4% / 98.8%
+  operator-type and 95.6% / 94.1% hyperparameter accuracy for VGG16 /
+  ResNet-18. It does not recover weights or inputs, and it matters only
+  where the architecture is meant to stay private and the prover runs
+  on shared hardware (e.g. a hosted proving service). The authors say
+  they disclosed it to the EZKL team, which acknowledged it, and are
+  coordinating on mitigations; the paper also reports a compiler
+  defense that hides per-layer parameters at 53% end-to-end overhead.
+  No EZKL release in response was found as of this check (latest tag
+  v23.0.5, no commits since 2026-11-30). Grounded as the paper's claim, not
+  independently reproduced.
 - This entry did not independently verify audit status, current proof
   latency numbers, or maximum practical model size; flag these as
   open follow-ups rather than treating the matrix as complete.
