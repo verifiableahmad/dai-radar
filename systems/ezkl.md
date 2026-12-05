@@ -3,7 +3,7 @@ name: EZKL
 field: ZKML / verifiable inference
 category: verifiable-inference
 foundation: foundations/zkml.md
-last_updated: 2026-10-20
+last_updated: 2026-12-05
 confidence: grounded (proving-system lineage); inferred (some matrix cells)
 website: "https://github.com/zkonduit/ezkl"
 ---
@@ -85,6 +85,19 @@ it's dropped rather than asserted.
 - Relies on a trusted-setup ceremony for KZG (weaker trust assumption
   than a fully transparent setup); this is a direct consequence of
   choosing KZG over Halo2's original commitment scheme.
+- A co-resident cache side channel can leak a private model's
+  architecture during proving. ZKCache (arXiv 2611.39602, 29 Nov 2026)
+  measured cache contention from an unprivileged process sharing the CPU
+  with EZKL 23.0.5 (native CPU proving) and recovered operator types
+  (98.8-99.4%), convolution hyperparameters (94.1-95.6%) and, in most
+  trials, the exact topology of VGG16 and ResNet-18. It does not recover
+  weights or inputs, and it does not break Halo2 soundness or the zero
+  knowledge of the proof itself; it matters only where the architecture
+  is meant to stay secret, such as a hosted proving service. The authors
+  say they disclosed it to the EZKL team, who acknowledged it, and that
+  mitigation is being coordinated. Single preprint, not reproduced here;
+  no EZKL fix had shipped as of v23.0.5, still the latest tag on
+  2026-12-05.
 - This entry did not independently verify audit status, current proof
   latency numbers, or maximum practical model size; flag these as
   open follow-ups rather than treating the matrix as complete.
