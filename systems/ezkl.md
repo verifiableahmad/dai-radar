@@ -3,7 +3,7 @@ name: EZKL
 field: ZKML / verifiable inference
 category: verifiable-inference
 foundation: foundations/zkml.md
-last_updated: 2026-10-20
+last_updated: 2026-12-07
 confidence: grounded (proving-system lineage); inferred (some matrix cells)
 website: "https://github.com/zkonduit/ezkl"
 ---
@@ -29,10 +29,21 @@ in the EVM, in a browser, or on-device.
   commitments** (rather than the discrete-log/IPA commitment Halo2
   originally shipped with) specifically to get smaller proofs and
   cheaper on-chain verification. This is a deliberate deviation from
-  vanilla Halo2, not an assumption. Flagged as inferred-from-general
-  sourcing rather than a single explicit EZKL doc quote; worth
-  rechecking against current docs.ezkl.xyz if this matters for a
-  specific decision.
+  vanilla Halo2, not an assumption. As of release `v23.0.6`
+  (2026-12-07), the source confirms it: `Cargo.toml` pulls
+  `halo2_proofs` from zkonduit's own fork (zkonduit/halo2) and curves
+  from PSE's `halo2curves`, and the prover and verifier are typed
+  `KZGCommitmentScheme<Bn256>`, which is KZG over the BN254 pairing
+  curve (`Bn256` is halo2curves' name for it).
+- **Public repo deprecated (2026-12-07).** The README at `v23.0.6`
+  opens with: "Important notice: In light of the [deprecation of
+  BN254](https://blog.ethereum.org/2026/12/06/bn254-security-warning),
+  we are deprecating the public version of ezkl contained in this repo.
+  Do not use it for any security-critical applications." The linked
+  Ethereum Foundation post (2026-12-06) is the advisory that BN254
+  should be treated as insecure; it could not be fetched in this pass,
+  so its contents are known here only from press coverage (see Known
+  limitations).
 
 ## Built on (foundational lineage)
 
@@ -61,11 +72,11 @@ it's dropped rather than asserted.
 |---|---|---|
 | Proving system | Halo2 (modified) | EZKL README, grounded |
 | Arithmetization | PLONKish (UltraPLONK: custom gates + lookup arguments) | Halo2 design book, grounded |
-| Commitment scheme | KZG (EZKL's fork), not vanilla Halo2's IPA | General sourcing, **inferred**; recheck before relying on this |
+| Commitment scheme | KZG over BN254 (`KZGCommitmentScheme<Bn256>` in EZKL's fork of halo2), not vanilla Halo2's IPA | ezkl source at `v23.0.6` (`Cargo.toml`, `src/bindings/python.rs`), grounded |
 | Trust model | Requires a KZG structured reference string (SRS/ptau); EZKL can auto-download or generate one | docs.ezkl.xyz/getting-started/setup, grounded |
 | SRS size | Hundreds of MB to several GB depending on circuit size | General sourcing, inferred |
 | On-chain verification | Yes, generates Solidity verifier contracts, EVM-compatible | EZKL project description, grounded |
-| Maturity | Active, widely used reference implementation in the ZKML space; not formally audited to my knowledge as of this check | Inferred, not independently verified this pass |
+| Maturity | Public repo deprecated by its maintainers on 2026-12-07: the README says not to use it for any security-critical applications, citing the Ethereum Foundation's BN254 deprecation. Before that, an active, widely used reference implementation; audit status was never checked | ezkl README at `v23.0.6`, grounded |
 
 ## Comparison axes
 
@@ -75,7 +86,7 @@ it's dropped rather than asserted.
 | Trust rests on | MATH + SETUP | Cryptographic soundness plus a KZG structured reference string (SRS/ptau) from a setup ceremony | docs.ezkl.xyz/getting-started/setup, grounded |
 | Confidentiality | CRYPTOGRAPHIC | Zero-knowledge: inference proven correct without revealing model weights and/or inputs | EZKL project description, grounded |
 | Lineage | EXTERNAL PAPER | Two hops: EZKL names Halo2; Halo2's design book cites PLONK | EZKL README + Halo2 design book, grounded |
-| Maturity | LIVE | Active, widely used reference implementation; audit status not checked | Inferred, not independently verified this pass |
+| Maturity | INACTIVE | Maintainers deprecated the public repo on 2026-12-07 and say not to use it for security-critical applications, citing BN254; the team still offers unspecified "options" on request | ezkl README at `v23.0.6`, grounded; INACTIVE (wound down) as the class for a deprecated public version is inferred |
 | On-chain | EXISTING CHAINS | No chain of its own; generates Solidity verifier contracts for EVM chains | EZKL project description, grounded |
 
 ## Known limitations
@@ -85,6 +96,17 @@ it's dropped rather than asserted.
 - Relies on a trusted-setup ceremony for KZG (weaker trust assumption
   than a fully transparent setup); this is a direct consequence of
   choosing KZG over Halo2's original commitment scheme.
+- **BN254 is no longer treated as secure.** EZKL's proofs and Solidity
+  verifiers rest on KZG over BN254 (grounded, above). On 2026-12-06 the
+  Ethereum Foundation published an advisory, linked from EZKL's README,
+  that BN254 should be treated as insecure; the maintainers responded
+  by deprecating the public repo. The advisory itself was not readable
+  from this run's network, so its reasoning is taken from press
+  coverage only: reports attribute to Vitalik Buterin an estimate of
+  about 78 bits of effective security, short of the 128 bits the curve
+  was meant to give. Treat that figure as secondary-sourced. What
+  replaces the public version is not documented; the README only says
+  to contact the team about "options".
 - This entry did not independently verify audit status, current proof
   latency numbers, or maximum practical model size; flag these as
   open follow-ups rather than treating the matrix as complete.

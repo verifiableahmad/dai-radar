@@ -3,7 +3,7 @@ name: Lagrange Labs (DeepProve)
 field: ZKML / verifiable inference
 category: verifiable-inference
 foundation: foundations/zkml-sumcheck.md
-last_updated: 2026-11-13
+last_updated: 2026-12-07
 confidence: grounded (core technique lineage, commitment scheme); inferred (setup-trust reading, production SRS, some performance framing)
 website: "https://www.lagrange.dev"
 ---
@@ -86,7 +86,7 @@ entries rather than merged.
 | Claimed proving speedup | 20–60× faster than prior SOTA (paper abstract framing); a separate press release states "60×faster / 671× faster verification"; the two framings weren't reconciled in this pass, may refer to different baselines/benchmarks | DeepProve paper abstract; Lagrange press release; **flagged discrepancy, not resolved** |
 | Example throughput | GPT-2: 174 tokens/min; Gemma 3: 86 tokens/min; verification in 1–3.7 seconds | DeepProve paper abstract, grounded |
 | Production track record | 12M+ cryptographic proofs generated, 3M+ AI inferences verified end-to-end, as of the open-source release (June 2026) | Lagrange press release, grounded |
-| Trust model (trusted setup or transparent) | Trusted setup, not transparent: the public code commits with **HyperKZG over BN254**, a KZG-based scheme, and builds its parameters locally with `test_setup`, which calls arkworks' `KZG10::setup` with a caller-supplied RNG. No ceremony SRS is loaded anywhere in the public code. Whether Lagrange's hosted prover uses a ceremony SRS instead was not verified. The repo's older docs page (`docs/src/commitments.md`, from 2025) still names Basefold, a transparent scheme; the README and the code are newer and both say HyperKZG | deep-prove README and source at commit 9d1a53e, dp-crypto `arkyper` source, grounded; "needs a trusted setup" follows from KZG and is inferred; first flagged by arXiv 2611.17042 (Table III) |
+| Trust model (trusted setup or transparent) | Trusted setup, not transparent: the public code commits with **HyperKZG over BN254**, a KZG-based scheme. Since #358 (merged to `master` on 2026-12-07, commit 0997976, no release tag), it can load the SRS from a public powers-of-tau ceremony: `--srs-ceremony` takes a snarkjs `.ptau` transcript over BN254, such as PSE's Perpetual Powers of Tau files, with an optional `--srs-ceremony-digest` that ties the file to the published ceremony; the transcript name and digest are recorded in the parameters and reported by `verify`. Without that flag the code still generates its own SRS, now with a trapdoor drawn from OS entropy and discarded, so a verifier still has to trust whoever generated the parameters, as the zkml README says. Whether Lagrange's hosted prover uses a ceremony SRS was not verified. The repo's older docs page (`docs/src/commitments.md`, from 2025) still names Basefold, a transparent scheme; the README and the code are newer and both say HyperKZG | deep-prove README and source at commit 9d1a53e, dp-crypto `arkyper` source, grounded; ceremony loading from deep-prove `zkml/README.md` and `zkml/src/srs/ceremony.rs` at commit 0997976, grounded; "needs a trusted setup" follows from KZG and is inferred; first flagged by arXiv 2611.17042 (Table III) |
 | Maturity | Open-sourced June 2026; github.com/Lagrange-Labs/deep-prove; live dashboard at deep-prove.lagrange.dev | Lagrange press release / blog, grounded |
 
 ## Comparison axes
@@ -94,7 +94,7 @@ entries rather than merged.
 | Axis | Class | Detail | Source |
 |---|---|---|---|
 | Correctness | PROOF | Sum-check + lookup-argument proofs of end-to-end LLM inference; verification in 1-3.7 s | DeepProve paper abstract, grounded |
-| Trust rests on | MATH + SETUP | Cryptographic soundness plus a KZG structured reference string (HyperKZG, BN254); the open-source code generates it locally with `test_setup`, not from a ceremony | deep-prove README and source, grounded; classification inferred, see Property matrix |
+| Trust rests on | MATH + SETUP | Cryptographic soundness plus a KZG structured reference string (HyperKZG, BN254); generated locally by default, or loaded from a public powers-of-tau ceremony since #358 (unreleased) | deep-prove README and source, grounded; classification inferred, see Property matrix |
 | Confidentiality | NOT COVERED | The file describes proving correctness, not what DeepProve keeps hidden | Not addressed in this file's sources |
 | Lineage | EXTERNAL PAPER | DeepProve names the sum-check protocol (Lund, Fortnow, Karloff, Nisan 1992); a direct bibliography citation is unconfirmed | DeepProve paper abstract; 1992 link is the standard lineage, inferred |
 | Maturity | LIVE | Open-sourced June 2026; 12M+ proofs and 3M+ inferences verified, per Lagrange | Lagrange press release, grounded |
@@ -122,3 +122,21 @@ entries rather than merged.
   commitments still says Basefold (transparent). It predates the
   README and the code, which both say HyperKZG, but don't cite the docs
   page for the setup question.
+- Update 2026-12-07: the first caveat is now optional, not inherent.
+  #358 (merged to `master`, not in any release; the repo has no tags)
+  lets the prover load the SRS from a public BN254 powers-of-tau
+  ceremony instead of generating one. Locally generated parameters
+  remain the default, and their trapdoor is now drawn from OS entropy
+  and discarded rather than seeded; the README still says a verifier
+  must trust whoever generated them. The hosted-prover question is
+  unchanged.
+- **BN254 is no longer treated as secure.** DeepProve's commitments are
+  HyperKZG over BN254 (grounded, above), and the new ceremony path
+  also loads a BN254 transcript. On 2026-12-06 the Ethereum Foundation
+  published an advisory that BN254 should be treated as insecure; EZKL
+  deprecated its public repo over it the next day (see
+  systems/ezkl.md). The advisory could not be read from this run's
+  network, so its details come from press coverage only. Nothing in the
+  deep-prove repo as of commit 0997976 mentions the advisory or a
+  change of curve (Lagrange's own site was not checked); how far the advisory weakens
+  DeepProve's proofs in practice is not established here.

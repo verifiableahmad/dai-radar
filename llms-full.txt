@@ -2,7 +2,7 @@
 
 > dAI Radar tracks shipping decentralized-AI / crypto-ML systems and traces each one back to the academic paper it is actually built on. Every claim is tagged "grounded" (directly sourced) or "inferred" (reasoned, not quoted); keep that distinction when answering from this data. A lineage is only asserted when a real citation chain exists.
 
-Generated 2026-12-06T14:10:47+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
+Generated 2026-12-07T14:12:57+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
 
 ========================================================================
 FILE: systems/akash-network.md
@@ -888,7 +888,7 @@ name: EZKL
 field: ZKML / verifiable inference
 category: verifiable-inference
 foundation: foundations/zkml.md
-last_updated: 2026-10-20
+last_updated: 2026-12-07
 confidence: grounded (proving-system lineage); inferred (some matrix cells)
 website: "https://github.com/zkonduit/ezkl"
 ---
@@ -914,10 +914,21 @@ in the EVM, in a browser, or on-device.
   commitments** (rather than the discrete-log/IPA commitment Halo2
   originally shipped with) specifically to get smaller proofs and
   cheaper on-chain verification. This is a deliberate deviation from
-  vanilla Halo2, not an assumption. Flagged as inferred-from-general
-  sourcing rather than a single explicit EZKL doc quote; worth
-  rechecking against current docs.ezkl.xyz if this matters for a
-  specific decision.
+  vanilla Halo2, not an assumption. As of release `v23.0.6`
+  (2026-12-07), the source confirms it: `Cargo.toml` pulls
+  `halo2_proofs` from zkonduit's own fork (zkonduit/halo2) and curves
+  from PSE's `halo2curves`, and the prover and verifier are typed
+  `KZGCommitmentScheme<Bn256>`, which is KZG over the BN254 pairing
+  curve (`Bn256` is halo2curves' name for it).
+- **Public repo deprecated (2026-12-07).** The README at `v23.0.6`
+  opens with: "Important notice: In light of the [deprecation of
+  BN254](https://blog.ethereum.org/2026/12/06/bn254-security-warning),
+  we are deprecating the public version of ezkl contained in this repo.
+  Do not use it for any security-critical applications." The linked
+  Ethereum Foundation post (2026-12-06) is the advisory that BN254
+  should be treated as insecure; it could not be fetched in this pass,
+  so its contents are known here only from press coverage (see Known
+  limitations).
 
 ## Built on (foundational lineage)
 
@@ -946,11 +957,11 @@ it's dropped rather than asserted.
 |---|---|---|
 | Proving system | Halo2 (modified) | EZKL README, grounded |
 | Arithmetization | PLONKish (UltraPLONK: custom gates + lookup arguments) | Halo2 design book, grounded |
-| Commitment scheme | KZG (EZKL's fork), not vanilla Halo2's IPA | General sourcing, **inferred**; recheck before relying on this |
+| Commitment scheme | KZG over BN254 (`KZGCommitmentScheme<Bn256>` in EZKL's fork of halo2), not vanilla Halo2's IPA | ezkl source at `v23.0.6` (`Cargo.toml`, `src/bindings/python.rs`), grounded |
 | Trust model | Requires a KZG structured reference string (SRS/ptau); EZKL can auto-download or generate one | docs.ezkl.xyz/getting-started/setup, grounded |
 | SRS size | Hundreds of MB to several GB depending on circuit size | General sourcing, inferred |
 | On-chain verification | Yes, generates Solidity verifier contracts, EVM-compatible | EZKL project description, grounded |
-| Maturity | Active, widely used reference implementation in the ZKML space; not formally audited to my knowledge as of this check | Inferred, not independently verified this pass |
+| Maturity | Public repo deprecated by its maintainers on 2026-12-07: the README says not to use it for any security-critical applications, citing the Ethereum Foundation's BN254 deprecation. Before that, an active, widely used reference implementation; audit status was never checked | ezkl README at `v23.0.6`, grounded |
 
 ## Comparison axes
 
@@ -960,7 +971,7 @@ it's dropped rather than asserted.
 | Trust rests on | MATH + SETUP | Cryptographic soundness plus a KZG structured reference string (SRS/ptau) from a setup ceremony | docs.ezkl.xyz/getting-started/setup, grounded |
 | Confidentiality | CRYPTOGRAPHIC | Zero-knowledge: inference proven correct without revealing model weights and/or inputs | EZKL project description, grounded |
 | Lineage | EXTERNAL PAPER | Two hops: EZKL names Halo2; Halo2's design book cites PLONK | EZKL README + Halo2 design book, grounded |
-| Maturity | LIVE | Active, widely used reference implementation; audit status not checked | Inferred, not independently verified this pass |
+| Maturity | INACTIVE | Maintainers deprecated the public repo on 2026-12-07 and say not to use it for security-critical applications, citing BN254; the team still offers unspecified "options" on request | ezkl README at `v23.0.6`, grounded; INACTIVE (wound down) as the class for a deprecated public version is inferred |
 | On-chain | EXISTING CHAINS | No chain of its own; generates Solidity verifier contracts for EVM chains | EZKL project description, grounded |
 
 ## Known limitations
@@ -970,6 +981,17 @@ it's dropped rather than asserted.
 - Relies on a trusted-setup ceremony for KZG (weaker trust assumption
   than a fully transparent setup); this is a direct consequence of
   choosing KZG over Halo2's original commitment scheme.
+- **BN254 is no longer treated as secure.** EZKL's proofs and Solidity
+  verifiers rest on KZG over BN254 (grounded, above). On 2026-12-06 the
+  Ethereum Foundation published an advisory, linked from EZKL's README,
+  that BN254 should be treated as insecure; the maintainers responded
+  by deprecating the public repo. The advisory itself was not readable
+  from this run's network, so its reasoning is taken from press
+  coverage only: reports attribute to Vitalik Buterin an estimate of
+  about 78 bits of effective security, short of the 128 bits the curve
+  was meant to give. Treat that figure as secondary-sourced. What
+  replaces the public version is not documented; the README only says
+  to contact the team about "options".
 - This entry did not independently verify audit status, current proof
   latency numbers, or maximum practical model size; flag these as
   open follow-ups rather than treating the matrix as complete.
@@ -1592,7 +1614,7 @@ name: Lagrange Labs (DeepProve)
 field: ZKML / verifiable inference
 category: verifiable-inference
 foundation: foundations/zkml-sumcheck.md
-last_updated: 2026-11-13
+last_updated: 2026-12-07
 confidence: grounded (core technique lineage, commitment scheme); inferred (setup-trust reading, production SRS, some performance framing)
 website: "https://www.lagrange.dev"
 ---
@@ -1675,7 +1697,7 @@ entries rather than merged.
 | Claimed proving speedup | 20–60× faster than prior SOTA (paper abstract framing); a separate press release states "60×faster / 671× faster verification"; the two framings weren't reconciled in this pass, may refer to different baselines/benchmarks | DeepProve paper abstract; Lagrange press release; **flagged discrepancy, not resolved** |
 | Example throughput | GPT-2: 174 tokens/min; Gemma 3: 86 tokens/min; verification in 1–3.7 seconds | DeepProve paper abstract, grounded |
 | Production track record | 12M+ cryptographic proofs generated, 3M+ AI inferences verified end-to-end, as of the open-source release (June 2026) | Lagrange press release, grounded |
-| Trust model (trusted setup or transparent) | Trusted setup, not transparent: the public code commits with **HyperKZG over BN254**, a KZG-based scheme, and builds its parameters locally with `test_setup`, which calls arkworks' `KZG10::setup` with a caller-supplied RNG. No ceremony SRS is loaded anywhere in the public code. Whether Lagrange's hosted prover uses a ceremony SRS instead was not verified. The repo's older docs page (`docs/src/commitments.md`, from 2025) still names Basefold, a transparent scheme; the README and the code are newer and both say HyperKZG | deep-prove README and source at commit 9d1a53e, dp-crypto `arkyper` source, grounded; "needs a trusted setup" follows from KZG and is inferred; first flagged by arXiv 2611.17042 (Table III) |
+| Trust model (trusted setup or transparent) | Trusted setup, not transparent: the public code commits with **HyperKZG over BN254**, a KZG-based scheme. Since #358 (merged to `master` on 2026-12-07, commit 0997976, no release tag), it can load the SRS from a public powers-of-tau ceremony: `--srs-ceremony` takes a snarkjs `.ptau` transcript over BN254, such as PSE's Perpetual Powers of Tau files, with an optional `--srs-ceremony-digest` that ties the file to the published ceremony; the transcript name and digest are recorded in the parameters and reported by `verify`. Without that flag the code still generates its own SRS, now with a trapdoor drawn from OS entropy and discarded, so a verifier still has to trust whoever generated the parameters, as the zkml README says. Whether Lagrange's hosted prover uses a ceremony SRS was not verified. The repo's older docs page (`docs/src/commitments.md`, from 2025) still names Basefold, a transparent scheme; the README and the code are newer and both say HyperKZG | deep-prove README and source at commit 9d1a53e, dp-crypto `arkyper` source, grounded; ceremony loading from deep-prove `zkml/README.md` and `zkml/src/srs/ceremony.rs` at commit 0997976, grounded; "needs a trusted setup" follows from KZG and is inferred; first flagged by arXiv 2611.17042 (Table III) |
 | Maturity | Open-sourced June 2026; github.com/Lagrange-Labs/deep-prove; live dashboard at deep-prove.lagrange.dev | Lagrange press release / blog, grounded |
 
 ## Comparison axes
@@ -1683,7 +1705,7 @@ entries rather than merged.
 | Axis | Class | Detail | Source |
 |---|---|---|---|
 | Correctness | PROOF | Sum-check + lookup-argument proofs of end-to-end LLM inference; verification in 1-3.7 s | DeepProve paper abstract, grounded |
-| Trust rests on | MATH + SETUP | Cryptographic soundness plus a KZG structured reference string (HyperKZG, BN254); the open-source code generates it locally with `test_setup`, not from a ceremony | deep-prove README and source, grounded; classification inferred, see Property matrix |
+| Trust rests on | MATH + SETUP | Cryptographic soundness plus a KZG structured reference string (HyperKZG, BN254); generated locally by default, or loaded from a public powers-of-tau ceremony since #358 (unreleased) | deep-prove README and source, grounded; classification inferred, see Property matrix |
 | Confidentiality | NOT COVERED | The file describes proving correctness, not what DeepProve keeps hidden | Not addressed in this file's sources |
 | Lineage | EXTERNAL PAPER | DeepProve names the sum-check protocol (Lund, Fortnow, Karloff, Nisan 1992); a direct bibliography citation is unconfirmed | DeepProve paper abstract; 1992 link is the standard lineage, inferred |
 | Maturity | LIVE | Open-sourced June 2026; 12M+ proofs and 3M+ inferences verified, per Lagrange | Lagrange press release, grounded |
@@ -1711,6 +1733,24 @@ entries rather than merged.
   commitments still says Basefold (transparent). It predates the
   README and the code, which both say HyperKZG, but don't cite the docs
   page for the setup question.
+- Update 2026-12-07: the first caveat is now optional, not inherent.
+  #358 (merged to `master`, not in any release; the repo has no tags)
+  lets the prover load the SRS from a public BN254 powers-of-tau
+  ceremony instead of generating one. Locally generated parameters
+  remain the default, and their trapdoor is now drawn from OS entropy
+  and discarded rather than seeded; the README still says a verifier
+  must trust whoever generated them. The hosted-prover question is
+  unchanged.
+- **BN254 is no longer treated as secure.** DeepProve's commitments are
+  HyperKZG over BN254 (grounded, above), and the new ceremony path
+  also loads a BN254 transcript. On 2026-12-06 the Ethereum Foundation
+  published an advisory that BN254 should be treated as insecure; EZKL
+  deprecated its public repo over it the next day (see
+  systems/ezkl.md). The advisory could not be read from this run's
+  network, so its details come from press coverage only. Nothing in the
+  deep-prove repo as of commit 0997976 mentions the advisory or a
+  change of curve (Lagrange's own site was not checked); how far the advisory weakens
+  DeepProve's proofs in practice is not established here.
 
 ========================================================================
 FILE: systems/marabou.md
@@ -5198,6 +5238,131 @@ it as settled). The universality property of PLONK (one SRS per size
 bound, not per circuit) is part of why a general-purpose tool like
 EZKL, which has to support arbitrary ONNX graphs rather than one fixed
 circuit, is practical at all.
+
+========================================================================
+FILE: watch/log/2026-12-07.md
+========================================================================
+
+---
+date: 2026-12-07
+time: "17:00+03:00"
+kind: daily
+new_items_found: 4
+matrix_impacting: 2
+filed_related_only: 2
+---
+
+## What happened
+
+Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos
+since `last_run` (2026-12-06T17:10+03:00, the run on the unmerged
+`watch/2026-12-06` branch). This run builds on that branch rather than
+on `main`, which still stops at 2026-11-30; see the note at the end.
+On 2026-12-06 the Ethereum Foundation published an advisory that the
+BN254 pairing curve should be treated as insecure, and on 2026-12-07
+EZKL deprecated its public repo over it. systems/ezkl.md and
+systems/lagrange-labs.md (DeepProve, which also commits over BN254, and
+which separately gained ceremony SRS loading) are updated. Two arXiv
+papers are filed as related only.
+
+- **EZKL `v23.0.6`, systems/ezkl.md updated:** tagged 2026-12-07. The
+  only changes since `v23.0.5` are a docs version bump and a README
+  notice (#1041): "In light of the deprecation of BN254 [link to
+  blog.ethereum.org/2026/12/06/bn254-security-warning], we are
+  deprecating the public version of ezkl contained in this repo. Do not
+  use it for any security-critical applications." The source at the tag
+  types its prover and verifier as `KZGCommitmentScheme<Bn256>` from
+  zkonduit's halo2 fork, so the Commitment scheme row moves from
+  inferred to grounded (KZG over BN254). The Maturity row and axis now
+  record the deprecation; the axis class is INACTIVE, marked inferred,
+  since the vocabulary has no "deprecated" class and the company itself
+  still offers unspecified "options". A BN254 limitation is added.
+- **The BN254 advisory itself:** blog.ethereum.org is not reachable from
+  this run's network, so the post was not read. Press coverage found by
+  search says it was written by Justin Drake and Antonio Sanso, that
+  Ethereum L1 and ordinary wallets need no action, that BN254-based
+  proof systems (Tornado Cash, Railgun, Aztec, some L2s) are affected,
+  and attributes to Vitalik Buterin an estimate of about 78 bits of
+  effective security. The system files cite only what EZKL's README
+  states and mark the rest as press-sourced. Reading the post directly
+  is an open manual check.
+- **DeepProve #358, systems/lagrange-labs.md updated:** merged to
+  `master` on 2026-12-07 (commit 0997976; the repo has no release tags,
+  and the 2026-11-13 edit was keyed to a commit too). The prover can now
+  load its SRS from a public powers-of-tau ceremony (`--srs-ceremony`, a
+  snarkjs `.ptau` transcript over BN254 such as PSE's Perpetual Powers of
+  Tau, with an optional BLAKE2b digest check). Locally generated
+  parameters stay the default, with the KZG trapdoor now drawn from OS
+  entropy and discarded; the README still says a verifier must trust
+  whoever generated them. The Trust model row, the Trust axis detail
+  and Known limitations are updated, and the BN254 limitation is added
+  there too. No DeepProve file mentions the advisory.
+- **Other BN254 exposure, no edit:** systems/modulus-labs.md
+  (halo2_ml, whose examples use `Bn256`) is already INACTIVE.
+  foundations/zkml.md describes PLONK and KZG, which are not tied to one
+  curve. systems/verified-zkevm.md covers zkVMs whose final proofs are
+  commonly wrapped in BN254 Groth16 for Ethereum, but the file makes no
+  claim about the wrap or its curve, so nothing is asserted from the
+  advisory.
+- **IACR ePrint:** 2026/3163 to 2026/3181 (2026/3182 returns no paper).
+  Nothing kept. Set aside: two more cryptanalytic extraction papers on
+  ReLU and GeLU networks (2026/3167, 2026/3171), as with earlier
+  extraction results; private vector search (2026/3178); and range
+  proofs, PIR, DPF and lattice work with no ML claim.
+- **arXiv cs.CR / cs.LG / cs.DC:** the Monday 7 December batch (75
+  cs.CR, 370 cs.LG, 32 cs.DC listings including cross-lists). Two items
+  are kept (below). Set aside: hypothesis tests for DP composition
+  (2612.06617), which change nothing in systems/opacus.md; a measurement
+  study of rank assignment in distributed LLM training (2612.06664),
+  which is about placement, not decentralized training; DLT-backed task
+  lifecycles for x402 agent payments (2612.07806), which names no
+  tracked agent system; cryptanalytic extraction of quantized networks
+  (2612.07540); and federated papers with no secure-aggregation or DP
+  mechanism.
+- **Other tracked repos:** 17 of the 18 could be read over anonymous
+  git. dstack merged dependency bumps and docs changes on `next`
+  (security table rows for GPU and SSH, ML-DSA algorithms listed for
+  the v1 GetKey); no release since `v0.6.7`. tinfoil-cli tagged
+  `v0.19.29` (container updates now ask first, #208; bunker member
+  management, #206) and merged owner keys for self-configured bunkers
+  (#209), none touching the four matrix rows. Flower merged error
+  translation and run notifications, not secure aggregation or DP.
+  PySyft and Prime Intellect's `prime` merged refactors and CLI fixes.
+  The other repos have no commits or tags in the window.
+- **Other sources:** no new TEE attack disclosure, C2PA specification,
+  or Verified-zkEVM milestone found beyond those logged by earlier
+  runs. The open manual checks (a C2PA 2.5 release, AMD-SB-3059,
+  AMD-SB-3061 and NEAR AI's own incident report) are still open.
+- **ritual-net/infernet-node is still unreadable,** for the
+  thirty-ninth run in a row, with the same credentials prompt as a
+  non-existent repo. systems/ritual.md is left unchanged. This still
+  needs a manual check.
+- **Unmerged watch branches:** `watch/2026-12-01` through
+  `watch/2026-12-06` are all unmerged, and each was cut from `main`, so
+  each re-covered the window from 2026-11-30. They disagree: the
+  12-01 to 12-05 branches edit systems/ezkl.md for the ZKCache side
+  channel, and the 12-06 branch does not mention it. This branch stacks
+  on `watch/2026-12-06` so the window does not restart again; the
+  ZKCache question for EZKL is left for whoever reconciles the
+  branches.
+
+### Related, not yet tied to a tracked system
+
+- **Succinct post-quantum ZK proofs of floating-point LM inference**
+  (arXiv 2612.06368): a hash-based, Reed-Solomon commitment and folding
+  proof for bf16 inference, with nominal 128-bit classical security;
+  GPT-2 small proves in 53 minutes with a 51.6 MiB proof. Field: ZKML;
+  relevant as a pairing-free alternative now that BN254 is in question,
+  though it names no tracked system.
+- **Cryptography for secure cooperation among AI agents** (arXiv
+  2612.06371): routes agent messages through a checkable connector,
+  with ZK-SNARGs that each reply follows a registered model and FHE so
+  providers run on encrypted messages. Field: ZKML and FHE inference,
+  applied to agent protocols.
+
+## Next run
+
+2026-12-08, 17:00 +03:00 (14:00 UTC).
 
 ========================================================================
 FILE: watch/log/2026-12-06.md
