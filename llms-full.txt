@@ -2,7 +2,7 @@
 
 > dAI Radar tracks shipping decentralized-AI / crypto-ML systems and traces each one back to the academic paper it is actually built on. Every claim is tagged "grounded" (directly sourced) or "inferred" (reasoned, not quoted); keep that distinction when answering from this data. A lineage is only asserted when a real citation chain exists.
 
-Generated 2026-11-24T14:12:32+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
+Generated 2026-12-16T13:34:49+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
 
 ========================================================================
 FILE: systems/akash-network.md
@@ -888,7 +888,7 @@ name: EZKL
 field: ZKML / verifiable inference
 category: verifiable-inference
 foundation: foundations/zkml.md
-last_updated: 2026-10-20
+last_updated: 2026-12-07
 confidence: grounded (proving-system lineage); inferred (some matrix cells)
 website: "https://github.com/zkonduit/ezkl"
 ---
@@ -914,10 +914,21 @@ in the EVM, in a browser, or on-device.
   commitments** (rather than the discrete-log/IPA commitment Halo2
   originally shipped with) specifically to get smaller proofs and
   cheaper on-chain verification. This is a deliberate deviation from
-  vanilla Halo2, not an assumption. Flagged as inferred-from-general
-  sourcing rather than a single explicit EZKL doc quote; worth
-  rechecking against current docs.ezkl.xyz if this matters for a
-  specific decision.
+  vanilla Halo2, not an assumption. As of release `v23.0.6`
+  (2026-12-07), the source confirms it: `Cargo.toml` pulls
+  `halo2_proofs` from zkonduit's own fork (zkonduit/halo2) and curves
+  from PSE's `halo2curves`, and the prover and verifier are typed
+  `KZGCommitmentScheme<Bn256>`, which is KZG over the BN254 pairing
+  curve (`Bn256` is halo2curves' name for it).
+- **Public repo deprecated (2026-12-07).** The README at `v23.0.6`
+  opens with: "Important notice: In light of the [deprecation of
+  BN254](https://blog.ethereum.org/2026/12/06/bn254-security-warning),
+  we are deprecating the public version of ezkl contained in this repo.
+  Do not use it for any security-critical applications." The linked
+  Ethereum Foundation post (2026-12-06) is the advisory that BN254
+  should be treated as insecure; it could not be fetched in this pass,
+  so its contents are known here only from press coverage (see Known
+  limitations).
 
 ## Built on (foundational lineage)
 
@@ -946,11 +957,11 @@ it's dropped rather than asserted.
 |---|---|---|
 | Proving system | Halo2 (modified) | EZKL README, grounded |
 | Arithmetization | PLONKish (UltraPLONK: custom gates + lookup arguments) | Halo2 design book, grounded |
-| Commitment scheme | KZG (EZKL's fork), not vanilla Halo2's IPA | General sourcing, **inferred**; recheck before relying on this |
+| Commitment scheme | KZG over BN254 (`KZGCommitmentScheme<Bn256>` in EZKL's fork of halo2), not vanilla Halo2's IPA | ezkl source at `v23.0.6` (`Cargo.toml`, `src/bindings/python.rs`), grounded |
 | Trust model | Requires a KZG structured reference string (SRS/ptau); EZKL can auto-download or generate one | docs.ezkl.xyz/getting-started/setup, grounded |
 | SRS size | Hundreds of MB to several GB depending on circuit size | General sourcing, inferred |
 | On-chain verification | Yes, generates Solidity verifier contracts, EVM-compatible | EZKL project description, grounded |
-| Maturity | Active, widely used reference implementation in the ZKML space; not formally audited to my knowledge as of this check | Inferred, not independently verified this pass |
+| Maturity | Public repo deprecated by its maintainers on 2026-12-07: the README says not to use it for any security-critical applications, citing the Ethereum Foundation's BN254 deprecation. Before that, an active, widely used reference implementation; audit status was never checked | ezkl README at `v23.0.6`, grounded |
 
 ## Comparison axes
 
@@ -960,7 +971,7 @@ it's dropped rather than asserted.
 | Trust rests on | MATH + SETUP | Cryptographic soundness plus a KZG structured reference string (SRS/ptau) from a setup ceremony | docs.ezkl.xyz/getting-started/setup, grounded |
 | Confidentiality | CRYPTOGRAPHIC | Zero-knowledge: inference proven correct without revealing model weights and/or inputs | EZKL project description, grounded |
 | Lineage | EXTERNAL PAPER | Two hops: EZKL names Halo2; Halo2's design book cites PLONK | EZKL README + Halo2 design book, grounded |
-| Maturity | LIVE | Active, widely used reference implementation; audit status not checked | Inferred, not independently verified this pass |
+| Maturity | INACTIVE | Maintainers deprecated the public repo on 2026-12-07 and say not to use it for security-critical applications, citing BN254; the team still offers unspecified "options" on request | ezkl README at `v23.0.6`, grounded; INACTIVE (wound down) as the class for a deprecated public version is inferred |
 | On-chain | EXISTING CHAINS | No chain of its own; generates Solidity verifier contracts for EVM chains | EZKL project description, grounded |
 
 ## Known limitations
@@ -970,6 +981,30 @@ it's dropped rather than asserted.
 - Relies on a trusted-setup ceremony for KZG (weaker trust assumption
   than a fully transparent setup); this is a direct consequence of
   choosing KZG over Halo2's original commitment scheme.
+- **BN254 is no longer treated as secure.** EZKL's proofs and Solidity
+  verifiers rest on KZG over BN254 (grounded, above). On 2026-12-06 the
+  Ethereum Foundation published an advisory, linked from EZKL's README,
+  that BN254 should be treated as insecure; the maintainers responded
+  by deprecating the public repo. The advisory itself was not readable
+  from this run's network, so its reasoning is taken from press
+  coverage only: reports attribute to Vitalik Buterin an estimate of
+  about 78 bits of effective security, short of the 128 bits the curve
+  was meant to give. Treat that figure as secondary-sourced. What
+  replaces the public version is not documented; the README only says
+  to contact the team about "options".
+- A co-resident cache side channel can leak a private model's
+  architecture during proving. ZKCache (arXiv 2611.39602, 29 Nov 2026)
+  measured cache contention from an unprivileged process sharing the CPU
+  with EZKL 23.0.5 (native CPU proving) and recovered operator types
+  (98.8-99.4%), convolution hyperparameters (94.1-95.6%) and, in most
+  trials, the exact topology of VGG16 and ResNet-18. It does not recover
+  weights or inputs, and it does not break Halo2 soundness or the zero
+  knowledge of the proof itself; it matters only where the architecture
+  is meant to stay secret, such as a hosted proving service. The authors
+  say they disclosed it to the EZKL team, who acknowledged it, and that
+  mitigation is being coordinated. Single preprint, not reproduced here;
+  no EZKL fix had shipped as of v23.0.5 (checked 2026-12-05). Whether
+  v23.0.6 addresses it was not checked.
 - This entry did not independently verify audit status, current proof
   latency numbers, or maximum practical model size; flag these as
   open follow-ups rather than treating the matrix as complete.
@@ -1592,7 +1627,7 @@ name: Lagrange Labs (DeepProve)
 field: ZKML / verifiable inference
 category: verifiable-inference
 foundation: foundations/zkml-sumcheck.md
-last_updated: 2026-11-13
+last_updated: 2026-12-07
 confidence: grounded (core technique lineage, commitment scheme); inferred (setup-trust reading, production SRS, some performance framing)
 website: "https://www.lagrange.dev"
 ---
@@ -1675,7 +1710,7 @@ entries rather than merged.
 | Claimed proving speedup | 20–60× faster than prior SOTA (paper abstract framing); a separate press release states "60×faster / 671× faster verification"; the two framings weren't reconciled in this pass, may refer to different baselines/benchmarks | DeepProve paper abstract; Lagrange press release; **flagged discrepancy, not resolved** |
 | Example throughput | GPT-2: 174 tokens/min; Gemma 3: 86 tokens/min; verification in 1–3.7 seconds | DeepProve paper abstract, grounded |
 | Production track record | 12M+ cryptographic proofs generated, 3M+ AI inferences verified end-to-end, as of the open-source release (June 2026) | Lagrange press release, grounded |
-| Trust model (trusted setup or transparent) | Trusted setup, not transparent: the public code commits with **HyperKZG over BN254**, a KZG-based scheme, and builds its parameters locally with `test_setup`, which calls arkworks' `KZG10::setup` with a caller-supplied RNG. No ceremony SRS is loaded anywhere in the public code. Whether Lagrange's hosted prover uses a ceremony SRS instead was not verified. The repo's older docs page (`docs/src/commitments.md`, from 2025) still names Basefold, a transparent scheme; the README and the code are newer and both say HyperKZG | deep-prove README and source at commit 9d1a53e, dp-crypto `arkyper` source, grounded; "needs a trusted setup" follows from KZG and is inferred; first flagged by arXiv 2611.17042 (Table III) |
+| Trust model (trusted setup or transparent) | Trusted setup, not transparent: the public code commits with **HyperKZG over BN254**, a KZG-based scheme. Since #358 (merged to `master` on 2026-12-07, commit 0997976, no release tag), it can load the SRS from a public powers-of-tau ceremony: `--srs-ceremony` takes a snarkjs `.ptau` transcript over BN254, such as PSE's Perpetual Powers of Tau files, with an optional `--srs-ceremony-digest` that ties the file to the published ceremony; the transcript name and digest are recorded in the parameters and reported by `verify`. Without that flag the code still generates its own SRS, now with a trapdoor drawn from OS entropy and discarded, so a verifier still has to trust whoever generated the parameters, as the zkml README says. Whether Lagrange's hosted prover uses a ceremony SRS was not verified. The repo's older docs page (`docs/src/commitments.md`, from 2025) still names Basefold, a transparent scheme; the README and the code are newer and both say HyperKZG | deep-prove README and source at commit 9d1a53e, dp-crypto `arkyper` source, grounded; ceremony loading from deep-prove `zkml/README.md` and `zkml/src/srs/ceremony.rs` at commit 0997976, grounded; "needs a trusted setup" follows from KZG and is inferred; first flagged by arXiv 2611.17042 (Table III) |
 | Maturity | Open-sourced June 2026; github.com/Lagrange-Labs/deep-prove; live dashboard at deep-prove.lagrange.dev | Lagrange press release / blog, grounded |
 
 ## Comparison axes
@@ -1683,7 +1718,7 @@ entries rather than merged.
 | Axis | Class | Detail | Source |
 |---|---|---|---|
 | Correctness | PROOF | Sum-check + lookup-argument proofs of end-to-end LLM inference; verification in 1-3.7 s | DeepProve paper abstract, grounded |
-| Trust rests on | MATH + SETUP | Cryptographic soundness plus a KZG structured reference string (HyperKZG, BN254); the open-source code generates it locally with `test_setup`, not from a ceremony | deep-prove README and source, grounded; classification inferred, see Property matrix |
+| Trust rests on | MATH + SETUP | Cryptographic soundness plus a KZG structured reference string (HyperKZG, BN254); generated locally by default, or loaded from a public powers-of-tau ceremony since #358 (unreleased) | deep-prove README and source, grounded; classification inferred, see Property matrix |
 | Confidentiality | NOT COVERED | The file describes proving correctness, not what DeepProve keeps hidden | Not addressed in this file's sources |
 | Lineage | EXTERNAL PAPER | DeepProve names the sum-check protocol (Lund, Fortnow, Karloff, Nisan 1992); a direct bibliography citation is unconfirmed | DeepProve paper abstract; 1992 link is the standard lineage, inferred |
 | Maturity | LIVE | Open-sourced June 2026; 12M+ proofs and 3M+ inferences verified, per Lagrange | Lagrange press release, grounded |
@@ -1711,6 +1746,24 @@ entries rather than merged.
   commitments still says Basefold (transparent). It predates the
   README and the code, which both say HyperKZG, but don't cite the docs
   page for the setup question.
+- Update 2026-12-07: the first caveat is now optional, not inherent.
+  #358 (merged to `master`, not in any release; the repo has no tags)
+  lets the prover load the SRS from a public BN254 powers-of-tau
+  ceremony instead of generating one. Locally generated parameters
+  remain the default, and their trapdoor is now drawn from OS entropy
+  and discarded rather than seeded; the README still says a verifier
+  must trust whoever generated them. The hosted-prover question is
+  unchanged.
+- **BN254 is no longer treated as secure.** DeepProve's commitments are
+  HyperKZG over BN254 (grounded, above), and the new ceremony path
+  also loads a BN254 transcript. On 2026-12-06 the Ethereum Foundation
+  published an advisory that BN254 should be treated as insecure; EZKL
+  deprecated its public repo over it the next day (see
+  systems/ezkl.md). The advisory could not be read from this run's
+  network, so its details come from press coverage only. Nothing in the
+  deep-prove repo as of commit 0997976 mentions the advisory or a
+  change of curve (Lagrange's own site was not checked); how far the advisory weakens
+  DeepProve's proofs in practice is not established here.
 
 ========================================================================
 FILE: systems/marabou.md
@@ -2886,7 +2939,7 @@ name: Phala (dstack)
 field: Confidential computing (TEE) for AI inference
 category: private-compute
 foundation: foundations/tee-remote-attestation.md
-last_updated: 2026-11-24
+last_updated: 2026-12-06
 confidence: grounded (architecture, per dstack repo); inferred (foundation lineage)
 website: "https://phala.com"
 ---
@@ -2908,15 +2961,17 @@ remote attestation. Products: Phala Cloud (deploy TEE apps), dstack
   before releasing keys under policies defined in on-chain smart contracts,
   a **Gateway** (TLS termination, RA-TLS internally), and a **VMM** on
   bare-metal TDX hosts.
-- Platforms: bare-metal Intel TDX, bare-metal AMD SEV-SNP, GCP
-  Confidential VMs, AWS Nitro, and NVIDIA H100 / Blackwell confidential
-  GPUs. Until 2026-11-24 the repo called SEV-SNP "new and experimental"
-  and Intel TDX "the production path". PR #1641, merged to the default
-  `next` branch on 2026-11-24, lists bare-metal SEV-SNP as "Available"
-  next to TDX (GPU workloads included) and requires dstack OS 0.6.6 or
-  later for it. The change is in the "Unreleased" changelog section;
-  the latest platform tag, v0.6.6, still carries the experimental
-  label. SEV-SNP in public clouds is not supported.
+- Platforms: bare-metal Intel TDX and bare-metal AMD SEV-SNP (Milan,
+  Genoa, Turin; listed as "Available" since release `v0.6.7`, 2026-12-01,
+  which states SEV-SNP "is no longer experimental"; SEV-SNP in public
+  clouds is unsupported), GCP Confidential VMs, AWS Nitro, and NVIDIA
+  H100 / Blackwell confidential GPUs.
+- Key providers (since `v0.6.7`): the default is the KMS. Two opt-in
+  paths were added: the KMS `auth-eth` server can forward app
+  authorization to an external service (`APP_AUTH_URL`) after the
+  KMS-owned policy is checked on chain, and a `tdx-seal` provider derives
+  a CVM's keys from TDX hardware sealing (`TDG.MR.KEY.GET`) with no KMS,
+  meant for CVMs that must recover on their own, such as a KMS CVM.
 - Governance: dstack is a Linux Foundation Confidential Computing
   Consortium project; the repo includes a zkSecurity audit.
 
@@ -2930,8 +2985,8 @@ TEE-attestation mechanism only.
 
 | Property | Current value | Source |
 |---|---|---|
-| Isolation | Intel TDX or bare-metal AMD SEV-SNP CVMs (+ NVIDIA CC GPUs); SEV-SNP listed as supported on `next` since PR #1641 (2026-11-24), not yet in a tagged release | dstack README; docs/amd-sev-snp.md |
-| Key release | KMS in TEE, policy on-chain | dstack README |
+| Isolation | Intel TDX or AMD SEV-SNP CVMs on bare metal (+ NVIDIA CC GPUs) | dstack README and CHANGELOG, `v0.6.7` |
+| Key release | KMS in TEE, policy on-chain (default); opt-in delegation of app authorization to an external service, with the KMS-owned policy still checked on chain; opt-in `tdx-seal` keys from TDX hardware sealing, no KMS | dstack README; `v0.6.7` CHANGELOG, auth-eth README, docs/tdx-seal-key-provider.md |
 | Audit | zkSecurity (PDF in repo) | dstack README |
 | Production users | OpenRouter, NEAR AI (as claimed by the repo) | dstack README |
 | Overhead | ~2-5% CPU for TDX (general claim, not benchmarked on the page) | dstack FAQ |
@@ -2942,7 +2997,7 @@ TEE-attestation mechanism only.
 |---|---|---|---|
 | Correctness | ATTESTATION | Guest agent issues TDX quotes; a KMS in its own TEE verifies them before releasing keys | dstack README, grounded |
 | Trust rests on | HARDWARE VENDOR | Hardware vendors' attestation; side channels on TDX/SEV are out of scope | dstack README, grounded |
-| Confidentiality | HARDWARE ENCLAVE | Workloads in confidential VMs (Intel TDX, or AMD SEV-SNP on bare metal) with NVIDIA confidential GPUs | dstack README, grounded |
+| Confidentiality | HARDWARE ENCLAVE | Workloads in confidential VMs (Intel TDX or AMD SEV-SNP on bare metal) with NVIDIA confidential GPUs | dstack README `v0.6.7`, grounded |
 | Lineage | NONE FOUND | No paper cited; the link to Intel SGX Explained is inferred from the shared TEE-attestation mechanism | dstack README, inferred link |
 | Maturity | LIVE | Phala Cloud product; production users OpenRouter and NEAR AI (self-reported); zkSecurity audit in repo | dstack README, grounded |
 | On-chain | OPEN QUESTION | Key-release policies live in on-chain contracts; which chain, and the network-level story, weren't verified | dstack README; network side unverified, inferred |
@@ -2954,14 +3009,16 @@ TEE-attestation mechanism only.
 - Phala's docs index gave no token, chain, or limitations details; the
   network-level (non-dstack) story was not verified in this pass.
 - Production users listed are self-reported by the repo.
-- On SEV-SNP, the per-boot `gpu-attestation` event and boot-time GPU
-  evidence are not bound to the SNP report, since the stack has no
-  quote-bound runtime register there. The docs say a verifier that
-  needs GPU protection must check that the policy bound by
-  `compose_hash` keeps `attest_gpu` on and requires the expected GPU
-  count. The SNP verifier does not yet check ASK and VCEK certificate
-  validity periods (issue #1140). Both per docs/amd-sev-snp.md and
-  docs/security/security-model.md on `next`, 2026-11-24.
+- On AMD SEV-SNP, dstack's own security model says the stack has no
+  runtime measurement register, so SNP lacks TDX's per-boot record:
+  launch and GPU-attestation events carried beside an SNP report are not
+  bound to it, and a verifier must check the measured policy instead
+  (docs/security/security-model.md, `v0.6.7`). SEV-SNP in public clouds
+  is not supported.
+- With `APP_AUTH_URL` set, app authorization (registration, compose
+  hash, app epoch) is decided by the delegate service rather than the
+  chain; the auth-eth README says to configure only a delegate trusted
+  for that decision. The mode is opt-in.
 
 ========================================================================
 FILE: systems/pluralis-research.md
@@ -5196,7 +5253,723 @@ EZKL, which has to support arbitrary ONNX graphs rather than one fixed
 circuit, is practical at all.
 
 ========================================================================
+FILE: watch/log/2026-12-07.md
+========================================================================
+
+---
+date: 2026-12-07
+time: "17:00+03:00"
+kind: daily
+new_items_found: 4
+matrix_impacting: 2
+filed_related_only: 2
+---
+
+## What happened
+
+Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos
+since `last_run` (2026-12-06T17:10+03:00, the run on the unmerged
+`watch/2026-12-06` branch). This run builds on that branch rather than
+on `main`, which still stops at 2026-11-30; see the note at the end.
+On 2026-12-06 the Ethereum Foundation published an advisory that the
+BN254 pairing curve should be treated as insecure, and on 2026-12-07
+EZKL deprecated its public repo over it. systems/ezkl.md and
+systems/lagrange-labs.md (DeepProve, which also commits over BN254, and
+which separately gained ceremony SRS loading) are updated. Two arXiv
+papers are filed as related only.
+
+- **EZKL `v23.0.6`, systems/ezkl.md updated:** tagged 2026-12-07. The
+  only changes since `v23.0.5` are a docs version bump and a README
+  notice (#1041): "In light of the deprecation of BN254 [link to
+  blog.ethereum.org/2026/12/06/bn254-security-warning], we are
+  deprecating the public version of ezkl contained in this repo. Do not
+  use it for any security-critical applications." The source at the tag
+  types its prover and verifier as `KZGCommitmentScheme<Bn256>` from
+  zkonduit's halo2 fork, so the Commitment scheme row moves from
+  inferred to grounded (KZG over BN254). The Maturity row and axis now
+  record the deprecation; the axis class is INACTIVE, marked inferred,
+  since the vocabulary has no "deprecated" class and the company itself
+  still offers unspecified "options". A BN254 limitation is added.
+- **The BN254 advisory itself:** blog.ethereum.org is not reachable from
+  this run's network, so the post was not read. Press coverage found by
+  search says it was written by Justin Drake and Antonio Sanso, that
+  Ethereum L1 and ordinary wallets need no action, that BN254-based
+  proof systems (Tornado Cash, Railgun, Aztec, some L2s) are affected,
+  and attributes to Vitalik Buterin an estimate of about 78 bits of
+  effective security. The system files cite only what EZKL's README
+  states and mark the rest as press-sourced. Reading the post directly
+  is an open manual check.
+- **DeepProve #358, systems/lagrange-labs.md updated:** merged to
+  `master` on 2026-12-07 (commit 0997976; the repo has no release tags,
+  and the 2026-11-13 edit was keyed to a commit too). The prover can now
+  load its SRS from a public powers-of-tau ceremony (`--srs-ceremony`, a
+  snarkjs `.ptau` transcript over BN254 such as PSE's Perpetual Powers of
+  Tau, with an optional BLAKE2b digest check). Locally generated
+  parameters stay the default, with the KZG trapdoor now drawn from OS
+  entropy and discarded; the README still says a verifier must trust
+  whoever generated them. The Trust model row, the Trust axis detail
+  and Known limitations are updated, and the BN254 limitation is added
+  there too. No DeepProve file mentions the advisory.
+- **Other BN254 exposure, no edit:** systems/modulus-labs.md
+  (halo2_ml, whose examples use `Bn256`) is already INACTIVE.
+  foundations/zkml.md describes PLONK and KZG, which are not tied to one
+  curve. systems/verified-zkevm.md covers zkVMs whose final proofs are
+  commonly wrapped in BN254 Groth16 for Ethereum, but the file makes no
+  claim about the wrap or its curve, so nothing is asserted from the
+  advisory.
+- **IACR ePrint:** 2026/3163 to 2026/3181 (2026/3182 returns no paper).
+  Nothing kept. Set aside: two more cryptanalytic extraction papers on
+  ReLU and GeLU networks (2026/3167, 2026/3171), as with earlier
+  extraction results; private vector search (2026/3178); and range
+  proofs, PIR, DPF and lattice work with no ML claim.
+- **arXiv cs.CR / cs.LG / cs.DC:** the Monday 7 December batch (75
+  cs.CR, 370 cs.LG, 32 cs.DC listings including cross-lists). Two items
+  are kept (below). Set aside: hypothesis tests for DP composition
+  (2612.06617), which change nothing in systems/opacus.md; a measurement
+  study of rank assignment in distributed LLM training (2612.06664),
+  which is about placement, not decentralized training; DLT-backed task
+  lifecycles for x402 agent payments (2612.07806), which names no
+  tracked agent system; cryptanalytic extraction of quantized networks
+  (2612.07540); and federated papers with no secure-aggregation or DP
+  mechanism.
+- **Other tracked repos:** 17 of the 18 could be read over anonymous
+  git. dstack merged dependency bumps and docs changes on `next`
+  (security table rows for GPU and SSH, ML-DSA algorithms listed for
+  the v1 GetKey); no release since `v0.6.7`. tinfoil-cli tagged
+  `v0.19.29` (container updates now ask first, #208; bunker member
+  management, #206) and merged owner keys for self-configured bunkers
+  (#209), none touching the four matrix rows. Flower merged error
+  translation and run notifications, not secure aggregation or DP.
+  PySyft and Prime Intellect's `prime` merged refactors and CLI fixes.
+  The other repos have no commits or tags in the window.
+- **Other sources:** no new TEE attack disclosure, C2PA specification,
+  or Verified-zkEVM milestone found beyond those logged by earlier
+  runs. The open manual checks (a C2PA 2.5 release, AMD-SB-3059,
+  AMD-SB-3061 and NEAR AI's own incident report) are still open.
+- **ritual-net/infernet-node is still unreadable,** for the
+  thirty-ninth run in a row, with the same credentials prompt as a
+  non-existent repo. systems/ritual.md is left unchanged. This still
+  needs a manual check.
+- **Unmerged watch branches:** `watch/2026-12-01` through
+  `watch/2026-12-06` are all unmerged, and each was cut from `main`, so
+  each re-covered the window from 2026-11-30. They disagree: the
+  12-01 to 12-05 branches edit systems/ezkl.md for the ZKCache side
+  channel, and the 12-06 branch does not mention it. This branch stacks
+  on `watch/2026-12-06` so the window does not restart again; the
+  ZKCache question for EZKL is left for whoever reconciles the
+  branches.
+  Reconciled 2026-12-16: this branch was merged to `main` with the
+  12-06 branch, and the ZKCache Known limitations entry from the 12-01
+  to 12-05 branches (all five agree on it) was added to systems/ezkl.md.
+  Those five branches were not merged; their logs re-cover the same
+  window as 2026-12-06.
+
+### Related, not yet tied to a tracked system
+
+- **Succinct post-quantum ZK proofs of floating-point LM inference**
+  (arXiv 2612.06368): a hash-based, Reed-Solomon commitment and folding
+  proof for bf16 inference, with nominal 128-bit classical security;
+  GPT-2 small proves in 53 minutes with a 51.6 MiB proof. Field: ZKML;
+  relevant as a pairing-free alternative now that BN254 is in question,
+  though it names no tracked system.
+- **Cryptography for secure cooperation among AI agents** (arXiv
+  2612.06371): routes agent messages through a checkable connector,
+  with ZK-SNARGs that each reply follows a registered model and FHE so
+  providers run on encrypted messages. Field: ZKML and FHE inference,
+  applied to agent protocols.
+
+## Next run
+
+2026-12-08, 17:00 +03:00 (14:00 UTC).
+
+========================================================================
+FILE: watch/log/2026-12-06.md
+========================================================================
+
+---
+date: 2026-12-06
+time: "17:00+03:00"
+kind: daily
+new_items_found: 9
+matrix_impacting: 1
+filed_related_only: 6
+---
+
+## What happened
+
+Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos
+since `last_run` (2026-11-30T17:10+03:00). No run landed from 2026-12-01
+to 2026-12-05, so this window covers six days. dstack tagged release
+`v0.6.7` on 2026-12-01, which carries the SEV-SNP status change and the
+key-release changes that the 2026-11-26 and 2026-11-30 runs held back
+until a release; systems/phala-dstack.md is updated (below). Flower fixed
+its adaptive-clipping DP strategies and a distributed αβ-CROWN paper
+appeared; both were read against their system files and change no
+matrix. Six more items are filed as related only.
+
+- **dstack `v0.6.7`, systems/phala-dstack.md updated:** tag `v0.6.7`
+  (commit cff41d0, 2026-12-01). Its README lists "Bare metal AMD
+  SEV-SNP" as "Available" next to bare-metal TDX, its FAQ lists SEV-SNP
+  (Milan, Genoa, Turin) with dstack OS 0.6.6 or later, and its CHANGELOG
+  says "AMD SEV-SNP on bare metal is no longer experimental", with
+  SEV-SNP in public clouds still unsupported. The Isolation row, the
+  Architecture summary and the Confidentiality axis detail now name
+  SEV-SNP. The same release ships the opt-in `APP_AUTH_URL` delegation of
+  app authorization in the KMS `auth-eth` server (#1648; the KMS-owned
+  policy is still checked on chain first) and the opt-in `tdx-seal` key
+  provider, which derives keys from TDX hardware sealing without a KMS.
+  The Key release row keeps "KMS in TEE, policy on-chain" as the default
+  and now names both opt-in paths. Two limitations from the release's own
+  docs are added: SNP has no runtime measurement register in dstack's
+  stack, so it lacks TDX's per-boot record, and the delegated mode moves
+  app authorization off chain to a service the operator must trust. The
+  release also measures the app key epoch (RTMR3 on TDX, MrConfigV3 on
+  SNP), seals new SNP disks to the running TCB, and has the guest
+  authenticate the KMS before sending a launch ticket (#1656); these
+  harden the existing path and need no new row. The Correctness axis
+  still says TDX quotes, as the README's component list still does.
+- **Flower adaptive-clipping fix, checked against systems/flower.md (no
+  edit):** #8531, merged to `main` on 2026-12-03 and in the automated
+  `release-20261203+1` build tag, not yet in a `framework-*` release. In
+  both the server-side and client-side adaptive-clipping DP strategies,
+  the geometric update of the clipping norm had its sign inverted, and
+  the norm was updated before noise was added, so the round's noise used
+  the new bound rather than the one that clipped the updates. The fix
+  flips the sign and moves the update after noising. This corrects an
+  existing strategy; the "Strategies + local-DP mod + accountants" row
+  still describes Flower's DP support, and secure aggregation is
+  untouched.
+- **Distributed αβ-CROWN (arXiv 2612.06067), checked against
+  systems/alpha-beta-crown.md (no edit):** a paper that parallelizes
+  bound propagation and branch-and-bound across GPUs, reporting about
+  30x faster certification of Lyapunov controllers on 32 B200s. The
+  Verified-Intelligence/alpha-beta-CROWN repo has no commit since its
+  0.8.0 release on 2026-10-10, so this is not in the released verifier.
+  The Hardware row ("GPU") still holds.
+- **IACR ePrint:** 2026/3091 to 2026/3162 (2026/3163 returns no paper).
+  One item is kept (below). Set aside: a second forgery attack on
+  DataSeal's verifiable HE checksums (2026/3092), after the one logged on
+  2026-11-27; two cryptanalytic model-extraction papers (2026/3107,
+  2026/3110), as with earlier extraction results; FHEW and FHE
+  bootstrapping work with no ML claim (2026/3143, 2026/3148); a
+  TEE-assisted Paillier key custody scheme (2026/3127); and fair exchange
+  of computation over a committed dataset (2026/3093), which is not ML.
+- **arXiv cs.CR / cs.LG / cs.DC:** the Tuesday 1 to Friday 4 December
+  batches (submissions from 2026-11-30 to 2026-12-03, cross-lists
+  included). Five items are kept (below), plus the αβ-CROWN paper above.
+  Set aside: CKKS homomorphic softmax (2612.00710) and GPU CKKS kernels
+  (2612.06132), not tied to Concrete ML's TFHE path; selective HE for
+  federated aggregation (2612.00377), which is not SecAgg; a smaller
+  network TCB for confidential VMs (2612.02371) and a TDX plus H100
+  retrieval deployment (2612.05915), neither touching a tracked system's
+  mechanism; and federated, DP and unlearning papers with no
+  secure-aggregation, verification or tracked-system tie.
+- **Other tracked repos:** 17 of the 18 could be read over anonymous
+  git. Prime Intellect's `prime` released CLI v0.27.1 to v0.32.0
+  (pipelines, Model Factory node reboot and metrics, on-demand capacity),
+  none of it the decentralized-training mechanism. tinfoil-cli tagged
+  v0.19.27 and v0.19.28 (container network restrictions #198, owner keys
+  #204), which touch none of the four matrix rows. PySyft merged
+  Drive-sync and watcher-state work on `dev`, outside the
+  owner-approved job model. DeepProve added a VK-generation subcommand
+  (#357), with no commitment or setup change. uAgents merged three
+  fixes (#984, #985, #986). The other repos have no commits or tags in
+  the window.
+- **Other sources:** web searches found no new TEE attack disclosure
+  beyond those logged by earlier runs, no C2PA specification newer than
+  the versions logged by earlier runs, and no new Verified-zkEVM
+  milestone. The open manual checks (a C2PA 2.5 release, AMD-SB-3059,
+  AMD-SB-3061 and NEAR AI's own incident report) are still open.
+- **ritual-net/infernet-node is still unreadable,** for the
+  thirty-eighth run in a row, with the same credentials prompt as a
+  non-existent repo. systems/ritual.md is left unchanged. This still
+  needs a manual check.
+
+### Related, not yet tied to a tracked system
+
+- **Rheo: one-sided clipping for secret-shared DP-SGD** (IACR 2026/3126):
+  a two-party clipping protocol that computes per-example norms from
+  values Beaver multiplication already opens and underestimates the
+  clipping factor, cutting clipping communication by at least 45x. Field:
+  MPC for ML combined with DP-SGD.
+- **ViSA: verifiable distributed DP for secure aggregation** (arXiv
+  2612.01647): a three-server protocol that verifies Skellam noise
+  through replicated secret sharing and client inputs through a
+  distributed FLPCP, against one malicious server colluding with clients.
+  Field: secure aggregation with distributed DP.
+- **zk-Sable: zero-knowledge proofs of batched LLM inference** (arXiv
+  2612.01392): recursion turns a non-ZK Sable batch proof into a ZK proof
+  of about 0.8 MiB per client for 32B-parameter open-weight models,
+  hiding the other clients' prompts and replies. Field: ZKML for LLM
+  inference.
+- **Verifiable Tabular Foundation Models** (arXiv 2612.00649): a SNARK
+  for TabPFN v2 with an offline phase that proves in-context learning and
+  an online phase that proves inference in seconds; the authors call the
+  offline phase a proof of in-context learning. Field: ZKML and proof of
+  training.
+- **DiLoCo for MoE pretraining** (arXiv 2612.01273): a 78M-parameter MoE
+  under DiLoCo-style training on 2 or 4 workers keeps routers aligned,
+  with a small loss cost over a dense model, unless MoE layers sync less
+  often than shared layers. Field: low-communication training, the DiLoCo
+  lineage Prime Intellect builds on; no tracked system is named.
+- **Recovering weights and activations in TEE-offloaded models** (arXiv
+  2612.03695): shows that obfuscated linear layers offloaded from a TEE to
+  an untrusted GPU leak model updates and activations to the host. Field:
+  TEE-based inference; the tracked TEE systems keep the GPU inside the
+  attested boundary rather than offloading to an untrusted one.
+
+## Next run
+
+2026-12-07, 17:00 +03:00 (14:00 UTC).
+
+========================================================================
+FILE: watch/log/2026-11-30.md
+========================================================================
+
+---
+date: 2026-11-30
+time: "17:00+03:00"
+kind: daily
+new_items_found: 3
+matrix_impacting: 0
+filed_related_only: 2
+---
+
+## What happened
+
+Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos
+since `last_run` (2026-11-29T17:10+03:00). dstack merged two changes to
+its key-release path on its default branch, neither in a release yet;
+they were read against systems/phala-dstack.md and change no matrix row
+for now (below). Two arXiv papers are filed as related only. No system
+or foundation file changed.
+
+- **dstack key-release changes, checked against
+  systems/phala-dstack.md (no edit):** merged to `next` (the default
+  branch) on 2026-11-30. #1648 adds an optional `APP_AUTH_URL` to the
+  KMS `auth-eth` backend, which forwards app authorization
+  (`/authorizeApp`, `GET /app/:appId`) to an external service; the
+  commit messages say the KMS-owned part of the policy (OS image
+  allowlist, TEE variant) is still checked on chain at a pinned block,
+  and KMS authorization stays on chain. #1661 adds a `tdx-seal`
+  hardware key provider that derives disk-sealing seeds with
+  `TDG.MR.KEY.GET`, for CVMs that recover without an outside service.
+  #1656 makes the guest authenticate the KMS before sending launch
+  tickets. The Key release row ("KMS in TEE, policy on-chain") still
+  describes the default path, the delegation is opt-in, and none of
+  this is in a release tag (the latest dstack release is still
+  `v0.6.6`). Earlier runs have keyed this file to tagged releases, so it
+  is left as it is. Once a release ships these, recheck whether the Key
+  release row should mention the delegated authorization mode and the
+  hardware-sealed key provider. The SEV-SNP status question logged on
+  2026-11-26 is also still waiting on a release.
+- **IACR ePrint:** no new papers. The newest listing is still 2026/3090,
+  which the previous run covered; 2026/3091 returns no paper.
+- **arXiv cs.CR / cs.LG / cs.DC:** the Monday 30 November batch (50
+  cs.CR, 218 cs.LG, 28 cs.DC new submissions, plus cross-lists). Two
+  items were kept (below). Set aside: DP-SGD accounting results for
+  shuffled batches (2611.37850) and graph subsampling (2611.37840),
+  which change nothing in systems/opacus.md's Guarantee row, following
+  earlier runs; MSM acceleration for ZK provers (2611.35448), with no ML
+  claim; exact embedding checks for signed RAG packs on an edge NPU
+  (2611.37400), outside the tracked fields; image watermarking
+  (2611.36032, 2611.37040), which is not C2PA provenance; and federated
+  learning papers with no secure-aggregation or DP mechanism.
+- **Other tracked repos:** 17 of the 18 could be read over anonymous
+  git. Prime Intellect's `prime` released CLI v0.26.0 and v0.27.0, with
+  Model Factory node metrics and a tainted node state (#1251, #1260,
+  #1262); this does not touch the decentralized-training mechanism.
+  Flower merged a federation-name restriction (#8641) and a schema
+  refactor (#8634), neither touching secure aggregation or DP. uAgents
+  merged a timeout fix (#982). The other repos have no commits or tags
+  in the window.
+- **Other sources:** web searches found no new TEE attack disclosure
+  beyond those logged by earlier runs, no C2PA specification newer than
+  the versions logged by earlier runs, and no new Verified-zkEVM
+  milestone. The open manual checks (a C2PA 2.5 release, AMD-SB-3059,
+  AMD-SB-3061 and NEAR AI's own incident report) are still open.
+- **ritual-net/infernet-node is still unreadable,** for the
+  thirty-seventh run in a row, with the same credentials prompt as a
+  non-existent repo. systems/ritual.md is left unchanged. This still
+  needs a manual check.
+
+### Related, not yet tied to a tracked system
+
+- **Unimatch: bitwise-consistent LLM RL across parallelism** (arXiv
+  2611.37869): removes non-associative reductions from parallel
+  computation so rollout and trainer produce bit-identical token
+  probabilities without fixing one parallel configuration. Field:
+  reproducible execution, which Gensyn's RepOps relies on for
+  verification; the paper targets training stability, not verification.
+- **SWAP: auditing reasoning effort in black-box LLM APIs** (arXiv
+  2611.35912): a sequential statistical test that certifies a relay ran
+  the paid reasoning effort, without trusting relay-reported usage.
+  Field: verifiable inference, as the problem ZKML systems address
+  cryptographically; this is a statistical audit, not a proof.
+
+## Next run
+
+2026-12-01, 17:00 +03:00 (14:00 UTC).
+
+========================================================================
+FILE: watch/log/2026-11-29.md
+========================================================================
+
+---
+date: 2026-11-29
+time: "17:00+03:00"
+kind: daily
+new_items_found: 0
+matrix_impacting: 0
+filed_related_only: 0
+---
+
+## What happened
+
+Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos
+since `last_run` (2026-11-28T17:10+03:00). Nothing met the relevance
+bar. No system or foundation file changed.
+
+- **IACR ePrint:** 2026/3079 through 2026/3090 are new since the
+  previous check. None touches a tracked field. The nearest is
+  cryptanalytic parameter extraction from small multilayer Transformers
+  given chosen continuous inputs and high-precision residual outputs
+  (2026/3082), a model-extraction result that no tracked system's
+  matrix makes a claim about, so it is set aside. The rest are
+  cryptanalysis, signatures, lattice and symmetric-key topics.
+- **arXiv cs.CR / cs.LG / cs.DC:** no new batch. The three listings
+  still show Thursday 26 November, which an earlier run covered; the
+  next announcement is Sunday evening US Eastern time, after this run.
+- **Tracked repos:** 17 of the 18 could be read over anonymous git.
+  Only Prime Intellect's `prime` had commits in the window: CLI v0.25.2
+  and prime-sandboxes v0.5.20, adding network pause, resume and
+  checkpoints for sandboxes (#1255) and retry changes (#1256). This does
+  not touch the decentralized-training mechanism. The other repos have
+  no commits or tags in the window, and dstack's latest release tag is
+  still `v0.6.6`, so the SEV-SNP status question logged on 2026-11-26 is
+  still waiting on a release.
+- **Other sources:** web searches found no new TEE attack disclosure
+  beyond those logged by earlier runs, no C2PA specification newer than
+  the versions logged by earlier runs, and no new Verified-zkEVM
+  milestone. The open manual checks (a C2PA 2.5 release, AMD-SB-3059,
+  AMD-SB-3061 and NEAR AI's own incident report) are still open.
+- **ritual-net/infernet-node is still unreadable,** for the
+  thirty-sixth run in a row, with the same credentials prompt as a
+  non-existent repo. systems/ritual.md is left unchanged. This still
+  needs a manual check.
+
+## Next run
+
+2026-11-30, 17:00 +03:00 (14:00 UTC).
+
+========================================================================
+FILE: watch/log/2026-11-28.md
+========================================================================
+
+---
+date: 2026-11-28
+time: "17:00+03:00"
+kind: daily
+new_items_found: 0
+matrix_impacting: 0
+filed_related_only: 0
+---
+
+## What happened
+
+Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos
+since `last_run` (2026-11-27T17:15+03:00). Nothing met the relevance
+bar. No system or foundation file changed.
+
+- **IACR ePrint:** no new papers. The newest listing is still 2026/3078,
+  which the previous run covered; 2026/3079 returns no paper.
+- **arXiv cs.CR / cs.LG / cs.DC:** no new batch. The three listings
+  still show Thursday 26 November, which an earlier run covered; the
+  next announcement is Sunday evening US Eastern time, after this run.
+- **Tracked repos:** 17 of the 18 could be read over anonymous git.
+  Only Flower had commits in the window: Space bootstrap and CLI signup
+  changes (#8620, #8633), a contributor-docs change (#8495) and the
+  automated `release-20261127+1` build tag. None touches secure
+  aggregation or DP. The other repos have no commits or tags in the
+  window, and dstack's latest release tag is still `v0.6.6`, so the
+  SEV-SNP status question logged on 2026-11-26 is still waiting on a
+  release.
+- **Other sources:** web searches found no new TEE attack disclosure
+  beyond those logged by earlier runs, no C2PA specification newer than
+  the versions logged by earlier runs, and no new Verified-zkEVM
+  milestone. The open manual checks (a C2PA 2.5 release, AMD-SB-3059,
+  AMD-SB-3061 and NEAR AI's own incident report) are still open.
+- **ritual-net/infernet-node is still unreadable,** for the
+  thirty-fifth run in a row, with the same credentials prompt as a
+  non-existent repo. systems/ritual.md is left unchanged. This still
+  needs a manual check.
+
+## Next run
+
+2026-11-29, 17:00 +03:00 (14:00 UTC).
+
+========================================================================
+FILE: watch/log/2026-11-27.md
+========================================================================
+
+---
+date: 2026-11-27
+time: "17:00+03:00"
+kind: daily
+new_items_found: 5
+matrix_impacting: 0
+filed_related_only: 3
+---
+
+## What happened
+
+Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos
+since `last_run` (2026-11-26T17:15+03:00). arXiv published no new batch
+in the window. dstack merged three of the branches logged as unmerged
+yesterday, none of them in a release tag. An ePrint paper optimizes
+Concrete ML's compiled circuits. Both were read against their system
+files and change nothing in the matrix (below). Three more items are
+relevant to tracked fields and are filed below as related only. No
+system or foundation file changed.
+
+- **dstack merges, checked against systems/phala-dstack.md (no edit):**
+  merged to `next` on 2026-11-27: environment value specs for
+  `allowed_envs` (#1649), which let a deployment constrain the values
+  of environment variables passed in at deployment and have the guest reject
+  values outside the spec before the app starts; an n-of-m RPC quorum
+  for the KMS `auth-eth` backend (#1650), so that the on-chain policy
+  read behind key release needs a majority of RPC providers to agree
+  rather than trusting one; and SNP Secure TSC (#1642), with the docs
+  noting that `secure_time` is on by default for SNP apps. Also merged:
+  a vmm-cli init-script option (#1654) and shipping the NVIDIA open
+  modules' kernel headers in the OS image (#1655). The latest release
+  tag is still `v0.6.6`. The quorum change hardens how the KMS reads
+  the on-chain policy, which the Key release row ("KMS in TEE, policy
+  on-chain") already describes, so the row stands. The SEV-SNP status
+  question logged yesterday is still waiting on a release tag.
+- **LUTune (IACR 2026/3037), checked against
+  systems/zama-concrete-ml.md (no edit):** rewrites the activation
+  lookup tables of Concrete ML circuits using the outputs that Concrete
+  ML's approximate rounding allows, folds them to lower input precision,
+  and checks the failure bound under Concrete's noise model. It reports
+  a 5.2× speedup and a 17.2× smaller evaluation key on VGG6 against the
+  lowest-latency Concrete ML configuration, with the same weights and
+  quantizers. This is third-party research on top of Concrete ML, not a
+  change to the library; the FHE scheme, programmable bootstrapping,
+  precision and maturity rows are unchanged.
+- **IACR ePrint:** 2026/3016 through 2026/3078 are new since the
+  previous check (2026/3079 returns no paper). LUTune is above and
+  three are filed below. Set aside: BIFOLD (2026/3054) and homomorphic
+  linear algebra across encodings (2026/3066), CKKS-side work while
+  Concrete ML uses TFHE; anonymous risk tokens for LLM guardrails
+  (2026/3046), which add no tracked mechanism; and the rest, which are
+  cryptanalysis, signatures, PIR, PSI, side channels and other topics.
+- **arXiv cs.CR / cs.LG / cs.DC:** no new batch. The three listings
+  still show Thursday 26 November, which the previous run covered; no
+  announcement went out for Friday 27 November (the US Thanksgiving
+  holiday, inferred as the reason).
+- **Tracked repos:** 17 of the 18 could be read over anonymous git.
+  Apart from dstack (above): Prime Intellect's `prime` CLI tagged
+  v0.25.0 and v0.25.1 (prime-rl recipes by name, sandbox snapshot and
+  checkpoint fixes), which does not touch the decentralized-training
+  mechanism. tinfoil-cli tagged `v0.19.26`, which releases the JSON
+  enclave config work (#199, #200) logged yesterday, with no change to
+  the attestation model. Flower merged removals of legacy `SpaceMessage`
+  RPCs and storage, with nothing touching secure aggregation or DP. The
+  other repos have no commits or tags in the window.
+- **Other sources:** web searches found no new TEE attack disclosure
+  beyond those logged by earlier runs, no C2PA specification newer than
+  the versions logged by earlier runs, and no new Verified-zkEVM
+  milestone. The open manual checks (a C2PA 2.5 release, AMD-SB-3059,
+  AMD-SB-3061 and NEAR AI's own incident report) are still open.
+- **ritual-net/infernet-node is still unreadable,** for the
+  thirty-fourth run in a row, with the same credentials prompt as a
+  non-existent repo. systems/ritual.md is left unchanged. This still
+  needs a manual check.
+
+### Related, not yet tied to a tracked system
+
+- **OSA / VOSA (IACR 2026/3021):** a committee-assisted one-shot secure
+  aggregation protocol under RLWE with dynamic client participation,
+  plus a verifiable extension that lets an independent verifier check
+  the server's reported aggregate. Field: secure aggregation. A research
+  protocol, not a change to Flower's SecAgg/SecAgg+ or Google's
+  confidential federated learning.
+- **DataSeal cryptanalysis (IACR 2026/3047):** shows that DataSeal's
+  encrypted linear checksums for verifiable FHE admit forgeries that
+  pass verification, demonstrated on MNIST models in SEAL/BGV, and
+  bounds a multi-row repair. Verifiable FHE for ML, no tracked system.
+- **FLoRA (IACR 2026/3033):** LoRA fine-tuning and inference of
+  SmolLM2-360M entirely under FHE. The abstract does not name the
+  scheme, so it is not tied to Concrete ML.
+
+## Next run
+
+2026-11-28, 17:00 +03:00 (14:00 UTC).
+
+========================================================================
+FILE: watch/log/2026-11-26.md
+========================================================================
+
+---
+date: 2026-11-26
+time: "17:00+03:00"
+kind: daily
+new_items_found: 10
+matrix_impacting: 0
+filed_related_only: 6
+---
+
+## What happened
+
+Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos
+since `last_run` (2026-11-23T17:12+03:00). No 2026-11-24 or 2026-11-25
+run landed, so this window covers three days. dstack's default branch
+now lists bare-metal AMD SEV-SNP as available rather than experimental,
+in a docs change that is not in a release yet. Flower tagged
+`framework-1.45.0`, and two arXiv papers measure NVIDIA confidential GPU
+transfers. All were read against their system files, and none changes
+a matrix yet (below). Six more items are relevant to tracked fields and
+are filed below as related only. No system or foundation file changed.
+
+- **dstack SEV-SNP status (#1641), checked against
+  systems/phala-dstack.md (no edit yet):** merged to `next` (the default
+  branch) on 2026-11-24. The README platform table changes bare-metal
+  AMD SEV-SNP from "Host support; requires an SNP-capable guest image"
+  to "Available", and the FAQ drops "Intel TDX is the production path;
+  AMD SEV-SNP is new and experimental" in favour of TDX and SEV-SNP
+  (Milan, Genoa, Turin) with dstack OS 0.6.6 or later. The CHANGELOG's
+  unreleased section says "AMD SEV-SNP on bare metal is no longer
+  experimental", GPU workloads included, and that SEV-SNP in public
+  clouds stays unsupported. docs/security/security-model.md now argues
+  that the measured, fail-closed GPU gate gives SNP the same boot-time
+  guarantee as TDX, while SNP still has no per-boot runtime record. This
+  contradicts the file's Architecture summary ("AMD SEV-SNP
+  (experimental)"), and it bears on the Isolation row, which names only
+  TDX. The tagged `v0.6.6` README still says experimental, and earlier
+  runs have keyed these two rows to the tagged README, so the file is
+  left as it is for now. Once a release tag carries this README, update
+  the Architecture summary and the Isolation row. Also merged to `next`:
+  an auth backend info field in KMS `GetMeta` (#1639), reading the app
+  epoch at the latest block for env public keys (#1644), a rewrite of
+  docs/confidential-ai.md that explains the CPU/GPU attestation link
+  (#1170), an nvattest update that adds an OCSP freshness patch (#1646)
+  and a sysbox bump (#1647). Environment value-spec checks
+  (`allowed_envs`), an n-of-m RPC quorum for `auth-eth` and SNP Secure
+  TSC are on unmerged branches. None of these changes key release or
+  audit status.
+- **Flower `framework-1.45.0`, checked against systems/flower.md (no
+  edit):** tagged 2026-11-25 13:17 UTC. Most of the release is Space,
+  agent and CLI-signup work. The one DP change came in through #8583,
+  merged on 20 November, before this window: the DP utilities now raise
+  an error when an array is not floating-point (for example BatchNorm's
+  `num_batches_tracked`), rather than letting it skip clipping and
+  noise. This hardens the existing strategies. The "Strategies +
+  local-DP mod + accountants" row still describes it, and secure
+  aggregation is untouched.
+- **HiPerfCC-KVCache (arXiv 2611.28702) and HiPerfCC-StateReuse (arXiv
+  2611.29067), checked against systems/nvidia-confidential-computing.md
+  (no edit):** the first finds that bulk KV-cache copies under GPU CC
+  hold driver locks and stall serving on Hopper and Blackwell, and
+  reports a 1.74× geometric-mean throughput gain on H200 in SGLang. The
+  second reuses exported ciphertext across CPU-GPU transfers by
+  rebinding AES-GCM tags, with no hardware change. Both are research
+  software that works around the transfer encryption cost the
+  Performance overhead row already describes. Neither changes NVIDIA's
+  product or that row's independent measurement.
+- **IACR ePrint:** 2026/3001 through 2026/3015 are new since the
+  previous check (2026/3016 onward return no paper). Two are filed
+  below. Set aside: a ZK proof of location from a phone photo of the
+  Moon (2026/3002), which makes no ML claim; CHARTS (2026/3012),
+  anonymous routing built on multiparty HE; and the rest, which are
+  cryptanalysis, signatures, HTLCs, agreement and Signal verification.
+- **arXiv cs.CR / cs.LG / cs.DC:** three new batches (Tue 24, Wed 25
+  and Thu 26 Nov; 1,170 distinct entries across the three listings,
+  cross-lists and replacements included). Four items are filed below.
+  Set aside: TurboFHE, DuetFHE, AscendFHE, NPUFHE and CKKS functional
+  bootstrapping on GPUs (2611.31335), all CKKS work while Concrete ML
+  uses TFHE; Northstar (2611.34417), verifiable FHE arithmetic in STARKs
+  with no ML workload; TokenProv (2611.31806), token billing evidence;
+  Onnx2TEE (2611.33262), TrustZone model partitioning on Jetson; AEGIS
+  (2611.32958), behavioral attestation of HPC agents; relative
+  robustness (2611.29802), a formal method that models a published
+  attack on Secret Network rather than reporting a new one; the
+  fingerprinting paradox (2611.31455), black-box integrity
+  verification rather than OML's embedded fingerprints; an unlearning
+  audit (2611.33525), which is not verifiable unlearning; Spec2Weights
+  (2611.34711), exhaustive certification of small hand-specified
+  networks rather than bound propagation; AutoClip-DPZO (2611.30352)
+  and other DP and federated learning application papers, which add no
+  tracked mechanism.
+- **Tracked repos:** 17 of the 18 could be read over anonymous git.
+  Apart from dstack and Flower (above): Prime Intellect's `prime` CLI
+  tagged v0.24.0 through v0.24.3 (sandbox, training-config and
+  pipeline CLI work), which does not touch the decentralized-training
+  mechanism. Tinfoil's CLI merged JSON enclave configs and offline
+  verification of their digests (#199, #200), with no release tag yet
+  and no change to the attestation model. PySyft merged
+  condition-description docs (#9653) and data-owner watcher storage
+  (#9613) and is building WebRTC signaling on a branch, with nothing
+  touching owner-approved execution or DP. uAgents merged request-size
+  and envelope-decoding fixes (#978 to #980), with no tag. The other
+  repos have no commits or tags in the window.
+- **Other sources:** web searches found no new TEE attack disclosure
+  beyond Mior, Skyfall and DDRop, all logged by earlier runs; no C2PA
+  specification newer than the versions logged by earlier runs; and no
+  new Verified-zkEVM milestone. The open manual checks (a C2PA 2.5
+  release, AMD-SB-3059, AMD-SB-3061 and NEAR AI's own incident report)
+  are still open.
+- **ritual-net/infernet-node is still unreadable,** for the
+  thirty-third run in a row, with the same credentials prompt as a
+  non-existent repo. systems/ritual.md is left unchanged. This still
+  needs a manual check.
+
+### Related, not yet tied to a tracked system
+
+- **Ziv Meets Sumcheck (arXiv 2611.29188):** a sumcheck-based ZK proof
+  of correctly rounded floating-point matrix multiplication, extended to
+  every transformer layer, proving GPT-2 small's full forward pass in 19
+  minutes on two cores with 21-second verification. Sumcheck zkML, but
+  not tied to DeepProve or another tracked prover.
+- **FlashProve-Next (arXiv 2611.33741):** ZK-masked proofs for
+  individual LLM API responses under native bf16/fp8 serving, using a
+  Reed-Solomon weight commitment and spot-checking, with soundness
+  mechanized in Lean 4. It reports proofs for Qwen3-0.6B and a
+  relation on Qwen3-30B-A3B. zkML, research only.
+- **EVOLVE (arXiv 2611.28344):** a software proof-of-execution layer in
+  Intel TDX virtual firmware that binds an ML operation's run-time
+  status to measurements of its inputs and outputs, with policy checks
+  built on F*-verified primitives and reported overhead of 1.07× to
+  2.13×. TEE remote attestation for ML, not a change to a tracked TEE
+  stack.
+- **Beak (arXiv 2611.29260):** an obligation-guided RL fuzzer for RISC-V
+  zkVMs that finds 25 of 37 known bugs on six production zkVMs and 14
+  new ones, all disclosed and patched (per the abstract; the zkVMs are
+  not named there). Relevant to zkVM correctness, but fuzzing is not
+  the formal verification that systems/verified-zkevm.md tracks.
+- **SinCom (IACR 2026/3004):** shallow, wide sinusoidal composites for
+  constant-round MPC evaluation of GELU, SiLU and similar activations.
+  Field: secure MPC for ML. A research protocol, not a change to
+  Nillion's MPC layer.
+- **EASE-SVM (IACR 2026/3003):** two-party MPC training and
+  RFF-based private inference for RBF kernel SVMs in medical IoT.
+  Field: secure MPC for ML. No tracked system.
+
+## Next run
+
+2026-11-27, 17:00 +03:00 (14:00 UTC).
+
+========================================================================
 FILE: watch/log/2026-11-24.md
+========================================================================
+
+---
+date: 2026-11-24
+time: "17:00+03:00"
+kind: daily
+new_items_found: 5
+matrix_impacting: 1
+filed_related_only: 4
 ---
 
 ## What happened
