@@ -3,7 +3,7 @@ name: Flower
 field: Federated learning / confidential aggregation
 category: private-compute
 foundation: foundations/secure-aggregation.md
-last_updated: 2026-10-27
+last_updated: 2026-12-16
 confidence: grounded (docs name SecAgg/SecAgg+); license and paper citation not confirmed
 website: "https://flower.ai"
 ---
@@ -36,7 +36,7 @@ cited on the page reviewed.
 
 | Property | Current value | Source |
 |---|---|---|
-| Secure aggregation | SecAgg, SecAgg+ | Flower docs |
+| Secure aggregation | SecAgg, SecAgg+; since framework 1.46.0 the SecAgg+ client mod refuses a reconstruction threshold below 2 and an unmask request that lists a node as both active and dead | Flower docs; adap/flower #8644 (`secaggplus_mod.py`), grounded |
 | Differential privacy | Strategies + local-DP mod + accountants | Flower docs |
 
 ## Comparison axes
@@ -55,3 +55,12 @@ cited on the page reviewed.
 - License and limitations were not stated on the page reviewed.
 - Compared to `/systems/google-confidential-federated-learning.md`, no TEE
   layer was documented: the server still sees the aggregate.
+- Before framework 1.46.0 (tagged 2026-12-08), the SecAgg+ client mod
+  did not check two server-supplied inputs. Per the code comments added
+  in #8644: a node listed as both active and dead in an unmask request
+  "would get both its rd_seed share and its sk1 share released, which
+  lets the server remove all of its masks and recover its individual
+  update", and a reconstruction threshold below 2 would let "a single
+  share" reveal the secret it was split from. Clients now reject both.
+  The fix only protects clients that run 1.46.0 or later. Whether
+  Flower published an advisory for older versions was not checked.

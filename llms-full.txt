@@ -2,7 +2,7 @@
 
 > dAI Radar tracks shipping decentralized-AI / crypto-ML systems and traces each one back to the academic paper it is actually built on. Every claim is tagged "grounded" (directly sourced) or "inferred" (reasoned, not quoted); keep that distinction when answering from this data. A lineage is only asserted when a real citation chain exists.
 
-Generated 2026-12-16T13:34:49+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
+Generated 2026-12-16T14:14:52+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
 
 ========================================================================
 FILE: systems/akash-network.md
@@ -1130,7 +1130,7 @@ name: Flower
 field: Federated learning / confidential aggregation
 category: private-compute
 foundation: foundations/secure-aggregation.md
-last_updated: 2026-10-27
+last_updated: 2026-12-16
 confidence: grounded (docs name SecAgg/SecAgg+); license and paper citation not confirmed
 website: "https://flower.ai"
 ---
@@ -1163,7 +1163,7 @@ cited on the page reviewed.
 
 | Property | Current value | Source |
 |---|---|---|
-| Secure aggregation | SecAgg, SecAgg+ | Flower docs |
+| Secure aggregation | SecAgg, SecAgg+; since framework 1.46.0 the SecAgg+ client mod refuses a reconstruction threshold below 2 and an unmask request that lists a node as both active and dead | Flower docs; adap/flower #8644 (`secaggplus_mod.py`), grounded |
 | Differential privacy | Strategies + local-DP mod + accountants | Flower docs |
 
 ## Comparison axes
@@ -1182,6 +1182,15 @@ cited on the page reviewed.
 - License and limitations were not stated on the page reviewed.
 - Compared to `/systems/google-confidential-federated-learning.md`, no TEE
   layer was documented: the server still sees the aggregate.
+- Before framework 1.46.0 (tagged 2026-12-08), the SecAgg+ client mod
+  did not check two server-supplied inputs. Per the code comments added
+  in #8644: a node listed as both active and dead in an unmask request
+  "would get both its rd_seed share and its sk1 share released, which
+  lets the server remove all of its masks and recover its individual
+  update", and a reconstruction threshold below 2 would let "a single
+  share" reveal the secret it was split from. Clients now reject both.
+  The fix only protects clients that run 1.46.0 or later. Whether
+  Flower published an advisory for older versions was not checked.
 
 ========================================================================
 FILE: systems/gensyn.md
@@ -1627,7 +1636,7 @@ name: Lagrange Labs (DeepProve)
 field: ZKML / verifiable inference
 category: verifiable-inference
 foundation: foundations/zkml-sumcheck.md
-last_updated: 2026-12-07
+last_updated: 2026-12-16
 confidence: grounded (core technique lineage, commitment scheme); inferred (setup-trust reading, production SRS, some performance framing)
 website: "https://www.lagrange.dev"
 ---
@@ -1710,7 +1719,7 @@ entries rather than merged.
 | Claimed proving speedup | 20–60× faster than prior SOTA (paper abstract framing); a separate press release states "60×faster / 671× faster verification"; the two framings weren't reconciled in this pass, may refer to different baselines/benchmarks | DeepProve paper abstract; Lagrange press release; **flagged discrepancy, not resolved** |
 | Example throughput | GPT-2: 174 tokens/min; Gemma 3: 86 tokens/min; verification in 1–3.7 seconds | DeepProve paper abstract, grounded |
 | Production track record | 12M+ cryptographic proofs generated, 3M+ AI inferences verified end-to-end, as of the open-source release (June 2026) | Lagrange press release, grounded |
-| Trust model (trusted setup or transparent) | Trusted setup, not transparent: the public code commits with **HyperKZG over BN254**, a KZG-based scheme. Since #358 (merged to `master` on 2026-12-07, commit 0997976, no release tag), it can load the SRS from a public powers-of-tau ceremony: `--srs-ceremony` takes a snarkjs `.ptau` transcript over BN254, such as PSE's Perpetual Powers of Tau files, with an optional `--srs-ceremony-digest` that ties the file to the published ceremony; the transcript name and digest are recorded in the parameters and reported by `verify`. Without that flag the code still generates its own SRS, now with a trapdoor drawn from OS entropy and discarded, so a verifier still has to trust whoever generated the parameters, as the zkml README says. Whether Lagrange's hosted prover uses a ceremony SRS was not verified. The repo's older docs page (`docs/src/commitments.md`, from 2025) still names Basefold, a transparent scheme; the README and the code are newer and both say HyperKZG | deep-prove README and source at commit 9d1a53e, dp-crypto `arkyper` source, grounded; ceremony loading from deep-prove `zkml/README.md` and `zkml/src/srs/ceremony.rs` at commit 0997976, grounded; "needs a trusted setup" follows from KZG and is inferred; first flagged by arXiv 2611.17042 (Table III) |
+| Trust model (trusted setup or transparent) | Trusted setup, not transparent: the public code commits with **HyperKZG**, a KZG-based scheme, over **BN254 by default**; since the curve refactor that landed on `master` with #361 on 2026-12-14 (commits 0724c42, 09d2588, 51aa518; no release tag), `--curve bls12-381` runs the whole proof and HyperKZG over BLS12-381 instead, and parameter and proof files record their curve. Since #358 (merged to `master` on 2026-12-07, commit 0997976, no release tag), it can load the SRS from a public powers-of-tau ceremony: `--srs-ceremony` takes a snarkjs `.ptau` transcript over BN254, such as PSE's Perpetual Powers of Tau files, or, for BLS12-381, an uncompressed Zcash `powersoftau` challenge (the README documents Zcash's 2018 Powers of Tau and Filecoin's Perpetual Powers of Tau), with an optional `--srs-ceremony-digest` that ties the file to the published ceremony; the transcript name and digest are recorded in the parameters and reported by `verify`. Without that flag the code still generates its own SRS, now with a trapdoor drawn from OS entropy and discarded, so a verifier still has to trust whoever generated the parameters, as the zkml README says. Whether Lagrange's hosted prover uses a ceremony SRS was not verified. The repo's older docs page (`docs/src/commitments.md`, from 2025) still names Basefold, a transparent scheme; the README and the code are newer and both say HyperKZG | deep-prove README and source at commit 9d1a53e, dp-crypto `arkyper` source, grounded; ceremony loading from deep-prove `zkml/README.md` and `zkml/src/srs/ceremony.rs` at commit 0997976, grounded; curve choice from `zkml/README.md` and `zkml/src/curve.rs` at commit f79de43, grounded; "needs a trusted setup" follows from KZG and is inferred; first flagged by arXiv 2611.17042 (Table III) |
 | Maturity | Open-sourced June 2026; github.com/Lagrange-Labs/deep-prove; live dashboard at deep-prove.lagrange.dev | Lagrange press release / blog, grounded |
 
 ## Comparison axes
@@ -1718,7 +1727,7 @@ entries rather than merged.
 | Axis | Class | Detail | Source |
 |---|---|---|---|
 | Correctness | PROOF | Sum-check + lookup-argument proofs of end-to-end LLM inference; verification in 1-3.7 s | DeepProve paper abstract, grounded |
-| Trust rests on | MATH + SETUP | Cryptographic soundness plus a KZG structured reference string (HyperKZG, BN254); generated locally by default, or loaded from a public powers-of-tau ceremony since #358 (unreleased) | deep-prove README and source, grounded; classification inferred, see Property matrix |
+| Trust rests on | MATH + SETUP | Cryptographic soundness plus a KZG structured reference string (HyperKZG; BN254 by default, BLS12-381 optional since 2026-12-14, unreleased); generated locally by default, or loaded from a public powers-of-tau ceremony since #358 (unreleased) | deep-prove README and source, grounded; classification inferred, see Property matrix |
 | Confidentiality | NOT COVERED | The file describes proving correctness, not what DeepProve keeps hidden | Not addressed in this file's sources |
 | Lineage | EXTERNAL PAPER | DeepProve names the sum-check protocol (Lund, Fortnow, Karloff, Nisan 1992); a direct bibliography citation is unconfirmed | DeepProve paper abstract; 1992 link is the standard lineage, inferred |
 | Maturity | LIVE | Open-sourced June 2026; 12M+ proofs and 3M+ inferences verified, per Lagrange | Lagrange press release, grounded |
@@ -1764,6 +1773,20 @@ entries rather than merged.
   deep-prove repo as of commit 0997976 mentions the advisory or a
   change of curve (Lagrange's own site was not checked); how far the advisory weakens
   DeepProve's proofs in practice is not established here.
+- Update 2026-12-16: the curve is now a runtime choice, but BN254 is
+  still the default. Commits that landed on `master` with #361 on
+  2026-12-14 (no release tag) make the prover generic over the curve and
+  add BLS12-381 behind `--curve bls12-381`, with ceremony loading from
+  Zcash-format BLS12-381 transcripts. The zkml README describes BN254 as
+  "the faster of the two, but the improved number-field-sieve attacks
+  bring it down to about 100 bits of security" and BLS12-381 as "about
+  120–128 bits of security, for roughly 7% more proving time"; these are
+  Lagrange's own figures, not checked here, and they differ from the
+  ~78-bit figure press coverage attributes to the advisory. The repo
+  still does not mention the advisory itself. One commit's title says
+  "switch to BLS12", but at commit f79de43 the code and README both
+  default to BN254, so a proof made without the flag is still over
+  BN254. Which curve Lagrange's hosted prover uses was not checked.
 
 ========================================================================
 FILE: systems/marabou.md
@@ -5251,6 +5274,152 @@ it as settled). The universality property of PLONK (one SRS per size
 bound, not per circuit) is part of why a general-purpose tool like
 EZKL, which has to support arbitrary ONNX graphs rather than one fixed
 circuit, is practical at all.
+
+========================================================================
+FILE: watch/log/2026-12-16.md
+========================================================================
+
+---
+date: 2026-12-16
+time: "17:00+03:00"
+kind: daily
+new_items_found: 14
+matrix_impacting: 2
+filed_related_only: 12
+---
+
+## What happened
+
+Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos
+since `last_run` (2026-12-07T17:10+03:00). No run happened between
+2026-12-08 and 2026-12-15, so this run covers a nine-day window.
+DeepProve can now prove over BLS12-381 instead of BN254, though BN254
+remains the default, and Flower 1.46.0 fixed a SecAgg+ client check that
+could let a server recover one client's update. systems/lagrange-labs.md
+and systems/flower.md are updated. Twelve papers are filed as related
+only.
+
+- **DeepProve curve choice, systems/lagrange-labs.md updated:** four
+  commits landed on `master` on 2026-12-14 with #361 (0724c42, 09d2588,
+  51aa518, f79de43; the repo still has no release tags). They make the
+  prover generic over the curve and add `--curve bls12-381`, which runs
+  the IOP and HyperKZG over BLS12-381, plus SRS loading from
+  Zcash-format BLS12-381 powers-of-tau transcripts. One commit is titled
+  "switch to BLS12", but at f79de43 the code (`zkml/src/curve.rs`) and
+  the zkml README both keep BN254 as the default. The README gives
+  Lagrange's own security figures: BN254 at "about 100 bits" after
+  improved number-field-sieve attacks, BLS12-381 at "about 120–128
+  bits" for roughly 7% more proving time. The repo does not mention the
+  2026-12-06 Ethereum Foundation advisory. The Trust model row, the
+  Trust axis detail and the BN254 limitation are updated; the curve used
+  by Lagrange's hosted prover was not checked. #361 itself mainly
+  changes quantization defaults (16-bit, new calibration corpus), which
+  touches no matrix row.
+- **Flower SecAgg+ fix, systems/flower.md updated:** #8644, merged
+  2026-12-07 at 17:27 UTC and included in `framework-1.46.0` (tagged
+  2026-12-08), makes the SecAgg+ client mod reject a reconstruction
+  threshold below 2 and an unmask request that lists the same node as
+  both active and dead. The added code comment says the second case
+  "lets the server remove all of its masks and recover its individual
+  update". The Secure aggregation row now records the check and a
+  Known limitations entry covers versions before 1.46.0. Whether Flower
+  issued an advisory was not checked.
+- **IACR ePrint:** 2026/3182 to 2026/3348 (167 papers; 3349 onward
+  returned 404). Abstracts only, since PDFs were behind a challenge
+  page. Kept items are below. Set aside: cryptanalytic extraction
+  papers (3206, 3243, 3260, 3275, 3340), as with earlier extraction
+  results; ZK infrastructure with no ML claim (3183, 3188, 3205, 3226,
+  3250); PIR and vector search (3272, 3302, 3307); further FHE and MPC
+  inference papers (3190, 3193, 3233, 3252, 3266, 3276, 3304, 3347)
+  that name no tracked system; and 3230, a weakened-ECDLP analysis of
+  KZG and Groth16 that does not name BN254.
+- **arXiv cs.CR / cs.LG / cs.DC:** all seven batches from Tue 8 to
+  Wed 16 December (469 cs.CR, 2,324 cs.LG, 304 cs.DC listings including
+  cross-lists; 2,906 unique). No paper in the window mentions BN254.
+  Kept items are below. Set aside: further FHE/MPC inference, DP
+  auditing and DP training papers that change nothing in
+  systems/opacus.md or name no tracked system (e.g. 2612.11328,
+  2612.16294, 2612.19702, 2612.24363, 2612.14300); agent-payment
+  protocol audits of x402 and others (2612.17937, 2612.20927), which
+  name no tracked agent system; dataset-quality zk proofs (2612.22355);
+  watermarking without a ZK or credential component; and about 50
+  federated papers with no secure-aggregation or DP mechanism.
+- **Other tracked repos:** 17 of the 18 could be read over anonymous
+  git. dstack tagged `v0.6.8` (2026-12-10): apps can now narrow the OS
+  images they boot on below the KMS allowlist (off by default),
+  KMS and gateway endpoints prefer post-quantum TLS key exchange, and
+  guest OS releases carry build provenance attestations. The Key
+  release row (KMS in TEE, policy on chain) still describes it, so
+  systems/phala-dstack.md is not edited; SEV-SNP offline CRL
+  verification merged after the tag. alpha-beta-CROWN released 0.8.1
+  (adds GEAR and SDP-CROWN), with no change to soundness, hardware or
+  competition rows. tinfoil-cli tagged `v0.19.30` to `v0.19.40` (bunker
+  sizing, registry releases, SSH and membership features), none
+  touching the four matrix rows. Prime Intellect's `prime` released CLI
+  v0.33.0 to v0.35.1 (sandboxes and hosted training commands). PySyft
+  merged checkpoint refactors and docs; uAgents merged a clock-skew fix.
+  EZKL has no commits since `v23.0.6`. The other repos have no commits
+  or tags in the window.
+- **Other sources:** TEE attack disclosures, C2PA, VNN-COMP and the
+  Verified-zkEVM org were not checked separately this run beyond the
+  repo and paper sweep above. The open manual checks (reading the BN254
+  advisory directly, a C2PA 2.5 release, AMD-SB-3059, AMD-SB-3061 and
+  NEAR AI's own incident report) are still open.
+- **ritual-net/infernet-node is still unreadable,** for the fortieth
+  run in a row, with the same credentials prompt as a non-existent
+  repo. systems/ritual.md is left unchanged. This still needs a manual
+  check.
+
+### Related, not yet tied to a tracked system
+
+- **On the (In)Security of Zero-Knowledge Quantized Inference** (ePrint
+  2026/3228): ZKML systems that publish quantization scales and zero
+  points as public inputs leak model information (transferred
+  adversarial success rises from 48.5% to 70.2%); it proposes
+  committing them as witnesses. Names no system; whether EZKL or
+  DeepProve publish such parameters was not checked.
+- **LACUNA** (ePrint 2026/3184): constraint-guided fuzzing found 24
+  soundness bugs in seven open-source zkVMs, 12 confirmed by Pico and
+  OpenVM. The abstract does not say whether SP1 or RISC Zero were
+  tested. Field: formal verification of ZK proving stacks.
+- **TEEBleed** (ePrint 2026/3245): an out-of-bounds disclosure across
+  the TEE boundary recovers protected model state in five
+  TEE-partitioned DNN frameworks on Arm edge boards. Field: TEE for AI;
+  no tracked system named.
+- **A Subexponential Time Algorithm for Elliptic Curve Discrete
+  Logarithm** (ePrint 2026/3187): an index-calculus ECDLP algorithm
+  whose crossover with Pollard rho the authors place "far beyond"
+  deployed curves. Does not mention BN254 or pairings; filed only for
+  its bearing on curve choice.
+- **Verifiable CryptoNets** (ePrint 2026/3299, also arXiv 2612.12546):
+  a succinct proof that a CKKS-encrypted prediction came from a
+  committed model. Field: FHE for ML and ZKML.
+- **zkInf** (arXiv 2612.11503): hardware/software co-design for
+  GKR-based inference proofs, over 1,000x faster than a CPU prover in
+  cycle-accurate simulation. Field: ZKML (sum-check lineage).
+- **BitExact LLM** (arXiv 2612.14014): bit-identical BF16 inference
+  across H100 and CPU with Merkle-rooted receipts and bisection dispute
+  replay. Field: optimistic ML verification and reproducible ops.
+- **Canonifier / Unison** (arXiv 2612.08359): BFT LLM inference across
+  GPU vendors, each step certified by f+1 matching statements over a
+  canonical integer specification. Field: reproducible ops.
+- **Covert policy steering in decentralized GRPO** (arXiv 2612.20458):
+  untrusted rollout workers pass replay checks while steering the
+  policy by choosing which genuine rollouts to submit. Field:
+  decentralized training; names no protocol.
+- **Dual-EF** (arXiv 2612.17976): heterogeneous-rank federated LoRA in
+  a single SecAgg call, evaluated on Flower's SecAgg+. Uses Flower
+  rather than changing it, so systems/flower.md is not edited for it.
+- **BOLT-KV** (arXiv 2612.22447): KV-cache movement on an H100 with
+  confidential computing on costs about 30% decode throughput. Field:
+  TEE for AI inference.
+- **OPAL** (arXiv 2612.20280): a function-hiding zero-knowledge proof
+  of a watermark-based model ownership decision. Field: model
+  ownership.
+
+## Next run
+
+2026-12-17, 17:00 +03:00 (14:00 UTC).
 
 ========================================================================
 FILE: watch/log/2026-12-07.md
