@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T13:34:49+00:00",
+  "generated_at": "2026-12-17T14:04:17+00:00",
   "systems": [
     {
       "path": "systems/akash-network.md",
@@ -5517,6 +5517,34 @@
   ],
   "watch_log": [
     {
+      "path": "watch/log/2026-12-17.md",
+      "frontmatter": {
+        "date": "2026-12-17",
+        "time": "17:00+03:00",
+        "kind": "daily",
+        "new_items_found": "2",
+        "matrix_impacting": "0",
+        "filed_related_only": "2"
+      },
+      "sections": {
+        "What happened": {
+          "markdown": "Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos\nsince 2026-12-16T17:14+03:00, the `last_run` of the 2026-12-16 run.\nThat run's work (DeepProve curve choice, Flower SecAgg+ fix, and the\n2026-12-08 to 2026-12-15 window) is on the unmerged `watch/2026-12-16`\nbranch, not on `main`; this entry and checkpoint are written on `main`\nand do not include it. Nothing today changes a property matrix. Two\npapers on TEE-protected model inference are filed as related only.\n\n- **IACR ePrint:** 2026/3349 to 2026/3354 (3355 onward returned 404).\n  Nothing kept. Set aside: AuTHENA (2026/3349), an identity, delegation\n  and mandate framework for AI agents that names Amazon AgentCore and\n  the Personal Agent Protocol but no tracked agent system; the others\n  are broadcast encryption, DPFs, hybrid post-quantum assumptions, VOLE\n  and an isogeny key-recovery attack, with no ML claim.\n- **arXiv cs.CR / cs.LG / cs.DC:** the Thursday 17 December batch (56\n  cs.CR, 257 cs.LG, 36 cs.DC listings including cross-lists; 329\n  unique). Two items are kept (below). Set aside: Agent Identity Fabric\n  (2612.25435), ledger-backed agent authorization on Hyperledger Fabric\n  that names no tracked agent system; build nondeterminism in GPTQ\n  calibration (2612.26652) and faster reproducible Gumbel sampling\n  (2612.26706), neither of which proposes a verification mechanism;\n  skill poisoning in federated agent systems (2612.26296); and\n  federated papers with no secure-aggregation or DP mechanism.\n- **Tracked repos:** 17 of the 18 could be read over anonymous git.\n  Flower tagged `framework-1.47.0` (2026-12-16, 22:26 UTC); its 17\n  commits since 1.46.0 cover Space IDs, connector permissions,\n  heartbeat warnings and a new baseline, and none touch SecAgg+ or the\n  DP mods, so systems/flower.md is not affected beyond what the\n  2026-12-16 branch records. uAgents tagged `v0.27.0`: #983 makes REST\n  endpoints registered with `on_rest_get`/`on_rest_post` local-only by\n  default, which touches none of the identity or discovery rows in\n  systems/fetch-ai.md. Prime Intellect's `prime` released CLI v0.36.0\n  (sandbox GPU availability, cluster-side config validation). dstack\n  merged an opt-in Rust SDK request timeout (no tag since `v0.6.8`).\n  PySyft merged contributor docs. The other repos have no commits or\n  tags in the window.\n- **Other sources:** a web search found no TEE attack disclosure newer\n  than those logged before. A third-party explainer says C2PA 2.5 was\n  released in October 2026 (optional ML-DSA signing, ONNX and\n  SafeTensors model formats); c2pa.org and spec.c2pa.org are not\n  reachable from this run's network and the c2pa-org/specifications\n  repo's tags still stop at 2.3, so systems/c2pa.md (which cites 2.2) is\n  not edited. The open manual checks (a C2PA 2.5 release, reading the\n  BN254 advisory directly, AMD-SB-3059, AMD-SB-3061 and NEAR AI's own\n  incident report) are still open.\n- **ritual-net/infernet-node is still unreadable,** for the forty-first\n  run in a row, with the same credentials prompt as a non-existent\n  repo. systems/ritual.md is left unchanged. This still needs a manual\n  check.\n\n### Related, not yet tied to a tracked system\n\n- **O-MoE** (arXiv 2612.25731): host-visible access patterns to MoE\n  expert weights offloaded to CPU memory leak prompts in CPU-GPU\n  confidential computing; O-MoE makes expert reads oblivious, evaluated\n  in SGLang with experts in an AMD SEV-SNP VM and attention on an H100\n  in confidential computing mode. Field: TEE for AI inference; names no\n  tracked system.\n- **Factor Reuse Leaks** (arXiv 2612.26319): in TEE-shielded LLM\n  partitioning, reusing mask factors across layers lets an attacker\n  recover the protected fine-tuned weights (over 97% agreement on two\n  Llama targets without queries). Field: TEE for AI, on-device; names\n  no tracked system.",
+          "list": [
+            "**IACR ePrint:** 2026/3349 to 2026/3354 (3355 onward returned 404). Nothing kept. Set aside: AuTHENA (2026/3349), an identity, delegation and mandate framework for AI agents that names Amazon AgentCore and the Personal Agent Protocol but no tracked agent system; the others are broadcast encryption, DPFs, hybrid post-quantum assumptions, VOLE and an isogeny key-recovery attack, with no ML claim.",
+            "**arXiv cs.CR / cs.LG / cs.DC:** the Thursday 17 December batch (56 cs.CR, 257 cs.LG, 36 cs.DC listings including cross-lists; 329 unique). Two items are kept (below). Set aside: Agent Identity Fabric (2612.25435), ledger-backed agent authorization on Hyperledger Fabric that names no tracked agent system; build nondeterminism in GPTQ calibration (2612.26652) and faster reproducible Gumbel sampling (2612.26706), neither of which proposes a verification mechanism; skill poisoning in federated agent systems (2612.26296); and federated papers with no secure-aggregation or DP mechanism.",
+            "**Tracked repos:** 17 of the 18 could be read over anonymous git. Flower tagged `framework-1.47.0` (2026-12-16, 22:26 UTC); its 17 commits since 1.46.0 cover Space IDs, connector permissions, heartbeat warnings and a new baseline, and none touch SecAgg+ or the DP mods, so systems/flower.md is not affected beyond what the 2026-12-16 branch records. uAgents tagged `v0.27.0`: #983 makes REST endpoints registered with `on_rest_get`/`on_rest_post` local-only by default, which touches none of the identity or discovery rows in systems/fetch-ai.md. Prime Intellect's `prime` released CLI v0.36.0 (sandbox GPU availability, cluster-side config validation). dstack merged an opt-in Rust SDK request timeout (no tag since `v0.6.8`). PySyft merged contributor docs. The other repos have no commits or tags in the window.",
+            "**Other sources:** a web search found no TEE attack disclosure newer than those logged before. A third-party explainer says C2PA 2.5 was released in October 2026 (optional ML-DSA signing, ONNX and SafeTensors model formats); c2pa.org and spec.c2pa.org are not reachable from this run's network and the c2pa-org/specifications repo's tags still stop at 2.3, so systems/c2pa.md (which cites 2.2) is not edited. The open manual checks (a C2PA 2.5 release, reading the BN254 advisory directly, AMD-SB-3059, AMD-SB-3061 and NEAR AI's own incident report) are still open.",
+            "**ritual-net/infernet-node is still unreadable,** for the forty-first run in a row, with the same credentials prompt as a non-existent repo. systems/ritual.md is left unchanged. This still needs a manual check. ### Related, not yet tied to a tracked system",
+            "**O-MoE** (arXiv 2612.25731): host-visible access patterns to MoE expert weights offloaded to CPU memory leak prompts in CPU-GPU confidential computing; O-MoE makes expert reads oblivious, evaluated in SGLang with experts in an AMD SEV-SNP VM and attention on an H100 in confidential computing mode. Field: TEE for AI inference; names no tracked system.",
+            "**Factor Reuse Leaks** (arXiv 2612.26319): in TEE-shielded LLM partitioning, reusing mask factors across layers lets an attacker recover the protected fine-tuned weights (over 97% agreement on two Llama targets without queries). Field: TEE for AI, on-device; names no tracked system."
+          ]
+        },
+        "Next run": {
+          "markdown": "2026-12-18, 17:00 +03:00 (14:00 UTC)."
+        }
+      }
+    },
+    {
       "path": "watch/log/2026-12-07.md",
       "frontmatter": {
         "date": "2026-12-07",
@@ -6749,9 +6777,9 @@
   ],
   "checkpoint": {
     "schedule": "daily 17:00 +03:00 (14:00 UTC), weekdays and weekends alike",
-    "last_run": "2026-12-07T17:10:00+03:00",
+    "last_run": "2026-12-17T17:05:00+03:00",
     "last_run_kind": "daily",
-    "next_run": "2026-12-08T17:00:00+03:00",
+    "next_run": "2026-12-18T17:00:00+03:00",
     "sources": [
       "IACR ePrint (new listings)",
       "arXiv cs.CR, cs.LG, cs.DC (new listings)",
