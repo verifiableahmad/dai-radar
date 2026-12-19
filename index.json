@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T14:04:13+00:00",
+  "generated_at": "2026-12-19T14:02:22+00:00",
   "systems": [
     {
       "path": "systems/akash-network.md",
@@ -5517,6 +5517,32 @@
   ],
   "watch_log": [
     {
+      "path": "watch/log/2026-12-19.md",
+      "frontmatter": {
+        "date": "2026-12-19",
+        "time": "17:00+03:00",
+        "kind": "daily",
+        "new_items_found": "0",
+        "matrix_impacting": "0",
+        "filed_related_only": "0"
+      },
+      "sections": {
+        "What happened": {
+          "markdown": "Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos\nsince 2026-12-18T17:05+03:00. Nothing met the relevance bar. The\n2026-12-16 work (DeepProve curve choice, Flower SecAgg+ fix) is still on\nthe unmerged `watch/2026-12-16` branch and is not included here.\n\n- **IACR ePrint:** no new listings; 2026/3355 onward still returns 404\n  and the \"last 2 days\" listing still tops out at 2026/3351 (the rest\n  are revisions of older papers).\n- **arXiv cs.CR / cs.LG / cs.DC:** no new batch. Saturday has no\n  announcement, so the listings still show the Friday 18 December batch\n  already read by the previous run.\n- **Tracked repos:** 17 of the 18 could be read over anonymous git.\n  tinfoil-cli tagged `v0.19.41`, which moves to the tinfoil-go v0.17+\n  client API (trust variants and a verification Policy in place of a\n  Pin and a prebuilt Verifier) and refuses a non-JSON `--config`; it\n  also adds registry release secrets and renewal. Verification is still\n  client-side attestation, so none of the four rows in\n  systems/tinfoil.md change. Flower merged a Space connector tool\n  renaming (#8739) and translation updates, neither touching SecAgg+ or\n  the DP mods. Prime Intellect's `prime` merged a sandbox timeout update\n  (#1360). The other repos have no commits or tags in the window.\n- **Other sources:** a web search found no TEE attack disclosure newer\n  than those logged before. The open manual checks (a C2PA 2.5 release,\n  reading the BN254 advisory directly, AMD-SB-3059, AMD-SB-3061 and\n  NEAR AI's own incident report) are still open.\n- **ritual-net/infernet-node is still unreadable,** for the\n  forty-third run in a row, with the same credentials prompt as a\n  non-existent repo. systems/ritual.md is left unchanged. This still\n  needs a manual check.",
+          "list": [
+            "**IACR ePrint:** no new listings; 2026/3355 onward still returns 404 and the \"last 2 days\" listing still tops out at 2026/3351 (the rest are revisions of older papers).",
+            "**arXiv cs.CR / cs.LG / cs.DC:** no new batch. Saturday has no announcement, so the listings still show the Friday 18 December batch already read by the previous run.",
+            "**Tracked repos:** 17 of the 18 could be read over anonymous git. tinfoil-cli tagged `v0.19.41`, which moves to the tinfoil-go v0.17+ client API (trust variants and a verification Policy in place of a Pin and a prebuilt Verifier) and refuses a non-JSON `--config`; it also adds registry release secrets and renewal. Verification is still client-side attestation, so none of the four rows in systems/tinfoil.md change. Flower merged a Space connector tool renaming (#8739) and translation updates, neither touching SecAgg+ or the DP mods. Prime Intellect's `prime` merged a sandbox timeout update (#1360). The other repos have no commits or tags in the window.",
+            "**Other sources:** a web search found no TEE attack disclosure newer than those logged before. The open manual checks (a C2PA 2.5 release, reading the BN254 advisory directly, AMD-SB-3059, AMD-SB-3061 and NEAR AI's own incident report) are still open.",
+            "**ritual-net/infernet-node is still unreadable,** for the forty-third run in a row, with the same credentials prompt as a non-existent repo. systems/ritual.md is left unchanged. This still needs a manual check."
+          ]
+        },
+        "Next run": {
+          "markdown": "2026-12-20, 17:00 +03:00 (14:00 UTC)."
+        }
+      }
+    },
+    {
       "path": "watch/log/2026-12-18.md",
       "frontmatter": {
         "date": "2026-12-18",
@@ -6806,9 +6832,9 @@
   ],
   "checkpoint": {
     "schedule": "daily 17:00 +03:00 (14:00 UTC), weekdays and weekends alike",
-    "last_run": "2026-12-18T17:05:00+03:00",
+    "last_run": "2026-12-19T17:02:00+03:00",
     "last_run_kind": "daily",
-    "next_run": "2026-12-19T17:00:00+03:00",
+    "next_run": "2026-12-20T17:00:00+03:00",
     "sources": [
       "IACR ePrint (new listings)",
       "arXiv cs.CR, cs.LG, cs.DC (new listings)",
