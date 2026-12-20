@@ -2,7 +2,7 @@
 
 > dAI Radar tracks shipping decentralized-AI / crypto-ML systems and traces each one back to the academic paper it is actually built on. Every claim is tagged "grounded" (directly sourced) or "inferred" (reasoned, not quoted); keep that distinction when answering from this data. A lineage is only asserted when a real citation chain exists.
 
-Generated 2026-12-19T14:02:22+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
+Generated 2026-12-20T14:02:41+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
 
 ========================================================================
 FILE: systems/akash-network.md
@@ -5251,6 +5251,78 @@ it as settled). The universality property of PLONK (one SRS per size
 bound, not per circuit) is part of why a general-purpose tool like
 EZKL, which has to support arbitrary ONNX graphs rather than one fixed
 circuit, is practical at all.
+
+========================================================================
+FILE: watch/log/2026-12-20.md
+========================================================================
+
+---
+date: 2026-12-20
+time: "17:00+03:00"
+kind: daily
+new_items_found: 2
+matrix_impacting: 0
+filed_related_only: 2
+---
+
+## What happened
+
+Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos
+since 2026-12-19T17:02+03:00. Nothing today changes a property matrix.
+Two ePrint papers are filed as related only. The 2026-12-16 work
+(DeepProve curve choice, Flower SecAgg+ fix) is still on the unmerged
+`watch/2026-12-16` branch and is not included here.
+
+- **IACR ePrint:** 2026/3355 through 2026/3396 are now approved (19 and
+  20 December); 3397 onward are empty. Two items are filed below. Set
+  aside: cryptanalytic parameter extraction from LSTMs (2026/3361) and
+  a masked dot-product gadget against side-channel weight extraction on
+  Cortex-M4 (2026/3389), neither a tracked mechanism; distance-preserving
+  encryption for embedding vectors (2026/3368), as with the similar
+  private-RAG paper set aside on 2026-11-22; VERITAS (2026/3373),
+  LUT-free range constraints for binary-field proofs and verifiable
+  CKKS, with no ML claim despite the title; and the rest, which are
+  signatures, PQ cryptanalysis, MPC and PIR with no ML or provenance
+  claim.
+- **arXiv cs.CR / cs.LG / cs.DC:** no new batch. There is no weekend
+  announcement, so the listings still show the Friday 18 December batch
+  already read on 2026-12-18.
+- **Tracked repos:** 17 of the 18 could be read over anonymous git.
+  tinfoil-cli merged a non-root install option (#234), with no new tag
+  after `v0.19.41`; it does not touch client-side attestation, so
+  systems/tinfoil.md is unchanged. Prime Intellect's `prime` merged CI
+  release hardening (#1337, #1363) and an auth fix that signs the login
+  challenge's encryption key into the device proof; none of it touches
+  DiLoCo, PRIME or the PI protocol. The other repos have no commits or
+  tags in the window.
+- **Other sources:** a web search found no TEE attack disclosure newer
+  than those logged before (DDRop and the November SEV-SNP advisories
+  are already logged). The open manual checks (a C2PA 2.5 release,
+  reading the BN254 advisory directly, AMD-SB-3059, AMD-SB-3061 and
+  NEAR AI's own incident report) are still open.
+- **ritual-net/infernet-node is still unreadable,** for the
+  forty-fourth run in a row, with the same credentials prompt as a
+  non-existent repo. systems/ritual.md is left unchanged. This still
+  needs a manual check.
+
+### Related, not yet tied to a tracked system
+
+- **Auditorus** (ePrint 2026/3392): verifiable FHE for TFHE with
+  functional bootstrapping, proving evaluation with a lattice-based
+  argument (RoKoko) under relaxed l2-norm bounds; reports about 0.25 s
+  of proving per bootstrapping and 34 ms verification. Field: FHE for
+  ML (TFHE is the scheme in systems/zama-concrete-ml.md), but it names
+  no tracked system and makes no ML claim; Concrete ML's matrix has no
+  verifiability row to change.
+- **zkAFig** (ePrint 2026/3381): a transparent ZK proof that a public
+  image classifier assigns no prohibited top label to an AES-GCM
+  encrypted image, so a relay can enforce a category policy before
+  delivery. Field: zero-knowledge proofs of ML inference; names no
+  tracked system.
+
+## Next run
+
+2026-12-21, 17:00 +03:00 (14:00 UTC).
 
 ========================================================================
 FILE: watch/log/2026-12-19.md
