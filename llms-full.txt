@@ -2,7 +2,7 @@
 
 > dAI Radar tracks shipping decentralized-AI / crypto-ML systems and traces each one back to the academic paper it is actually built on. Every claim is tagged "grounded" (directly sourced) or "inferred" (reasoned, not quoted); keep that distinction when answering from this data. A lineage is only asserted when a real citation chain exists.
 
-Generated 2026-12-20T14:02:41+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
+Generated 2026-12-21T14:03:37+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
 
 ========================================================================
 FILE: systems/akash-network.md
@@ -5251,6 +5251,90 @@ it as settled). The universality property of PLONK (one SRS per size
 bound, not per circuit) is part of why a general-purpose tool like
 EZKL, which has to support arbitrary ONNX graphs rather than one fixed
 circuit, is practical at all.
+
+========================================================================
+FILE: watch/log/2026-12-21.md
+========================================================================
+
+---
+date: 2026-12-21
+time: "17:00+03:00"
+kind: daily
+new_items_found: 3
+matrix_impacting: 0
+filed_related_only: 3
+---
+
+## What happened
+
+Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos
+since 2026-12-20T17:02+03:00. Nothing today changes a property matrix.
+Three items are filed as related only. The 2026-12-16 work (DeepProve
+curve choice, Flower SecAgg+ fix) is still on the unmerged
+`watch/2026-12-16` branch and is not included here.
+
+- **IACR ePrint:** 2026/3397 through 2026/3403 are now approved (20
+  December); 3404 onward return 404. One item is filed below. Set
+  aside: confidential token transfers on the XRP Ledger (2026/3397),
+  Reed-Solomon proximity gaps (2026/3398), ML-DSA and LLL lattice
+  results (2026/3399, 2026/3400), quantum theft detection on Bitcoin
+  (2026/3401) and a masked Falcon sampler (2026/3403), none with an ML
+  or provenance claim.
+- **arXiv cs.CR / cs.LG / cs.DC:** read the Monday 21 December batch
+  (45, 143 and 28 new submissions plus cross-lists). Two items are filed
+  below. Set aside: SnarkUnsat (2612.29563), a SNARK for SAT-solver
+  UNSAT witnesses with no ML claim; ACS-Boot (2612.29711), randomized
+  smoothing, which is not the bound-propagation verification tracked in
+  alpha-beta-CROWN or Marabou; membership-inference privacy audits of
+  LLMs and looped models (2612.30256, 2612.30129), which do not touch
+  DP-SGD as implemented in Opacus; and federated-learning backdoor
+  defences and personalization papers that name no tracked system.
+- **Tracked repos:** 17 of the 18 could be read over anonymous git.
+  Dstack-TEE/dstack has a branch, `fix/sealing-latest-tcb`, not merged
+  into the default branch, that makes the `tdx-seal` and SEV-SNP key
+  providers always seal to the TCB read from the running report instead
+  of SVNs stored in host-controlled `.instance_info`; its commit message
+  says a host could otherwise get fresh disks sealed to a downgraded TCB,
+  and it cites GHSA-r4xv-86gh-2vwg. The advisory was not readable from
+  this runner and a web search found no public copy. Because the change
+  is unmerged and unreleased, systems/phala-dstack.md is unchanged; if
+  it lands, the `tdx-seal` part of the Key release row and its known
+  limitations should be re-read. Merged dstack changes in the window are
+  dependency bumps, bcachefs data-disk support and SDK refactors.
+  OpenMined/PySyft has peer-management commits on feature branches,
+  and Prime Intellect's `prime` merged CI release hardening and a
+  `prime limits` command; neither touches the mechanism in its system
+  file. The other repos have no commits or tags in the window.
+- **Other sources:** a web search found no TEE attack disclosure newer
+  than those logged before. The open manual checks (a C2PA 2.5 release,
+  reading the BN254 advisory directly, AMD-SB-3059, AMD-SB-3061 and
+  NEAR AI's own incident report) are still open.
+- **ritual-net/infernet-node is still unreadable,** for the
+  forty-fifth run in a row, with the same credentials prompt as a
+  non-existent repo. systems/ritual.md is left unchanged. This still
+  needs a manual check.
+
+### Related, not yet tied to a tracked system
+
+- **Non-Amortizable Arguments** (ePrint 2026/3402): defines tagged
+  arguments where producing k distinctly tagged proofs costs about as
+  much as k independent proofs, so prover markets can assign redundant
+  work without colluding provers reusing one proof; demonstrated on a
+  zk-EVM block prover. Field: decentralized proving networks (as in
+  Lagrange's prover network); names no tracked system.
+- **Certified Taps** (arXiv 2612.31144): white-box safety monitors that
+  a model provider exposes to downstream users with evidence of
+  third-party evaluation and untampered deployment, without revealing
+  model internals; the prototype uses TEEs. Field: TEE attestation for
+  confidential AI; names no tracked system in the abstract.
+- **FedQuota** (arXiv 2612.30132): client-level DP federated
+  distillation where clients cast capped one-hot votes that are summed
+  by secure aggregation with distributed Skellam noise. Field: secure
+  aggregation and DP in federated learning; names no tracked system.
+
+## Next run
+
+2026-12-22, 17:00 +03:00 (14:00 UTC).
 
 ========================================================================
 FILE: watch/log/2026-12-20.md
