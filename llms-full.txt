@@ -2,7 +2,7 @@
 
 > dAI Radar tracks shipping decentralized-AI / crypto-ML systems and traces each one back to the academic paper it is actually built on. Every claim is tagged "grounded" (directly sourced) or "inferred" (reasoned, not quoted); keep that distinction when answering from this data. A lineage is only asserted when a real citation chain exists.
 
-Generated 2026-12-21T14:03:37+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
+Generated 2026-12-22T14:04:39+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
 
 ========================================================================
 FILE: systems/akash-network.md
@@ -5251,6 +5251,129 @@ it as settled). The universality property of PLONK (one SRS per size
 bound, not per circuit) is part of why a general-purpose tool like
 EZKL, which has to support arbitrary ONNX graphs rather than one fixed
 circuit, is practical at all.
+
+========================================================================
+FILE: watch/log/2026-12-22.md
+========================================================================
+
+---
+date: 2026-12-22
+time: "17:00+03:00"
+kind: daily
+new_items_found: 7
+matrix_impacting: 0
+filed_related_only: 6
+---
+
+## What happened
+
+Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos
+since 2026-12-21T17:03+03:00. Nothing today changes a property matrix.
+One paper from a tracked system (INTELLECT-4, Prime Intellect) was read
+against its system file and does not change it. Six items are filed as
+related only. The 2026-12-16 work (DeepProve curve choice, Flower
+SecAgg+ fix) is still on the unmerged `watch/2026-12-16` branch and is
+not included here.
+
+- **arXiv 2612.35428, INTELLECT-4, checked against
+  systems/prime-intellect.md (no edit):** a 284B-parameter MoE
+  post-trained from DeepSeek-V4-Flash-Base with SFT and asynchronous RL
+  (1,130 steps, 9.5 days on 456 B200 GPUs) using prime-rl, verifiers and
+  Prime Agent. The report describes the run on Prime Intellect's "shared
+  GPU clusters" (Model Factory): the trainer and every inference GPU
+  share one NCCL group for weight broadcast, and expert-parallel traffic
+  runs over InfiniBand. Decentralized training appears only in its
+  citation of INTELLECT-2. It is not a DiLoCo or PRIME run across
+  poorly connected nodes, so the algorithm, framework, communication
+  and utilization rows are unchanged, and the "Largest public run" row,
+  which describes the decentralized INTELLECT-1 run, is left as is.
+  Sandboxes for rollouts ran on bare-metal machines from several data
+  center providers; that is CPU rollout infrastructure, not distributed
+  training.
+- **IACR ePrint:** 2026/3404 through 2026/3487 are now approved (21 and
+  22 December); 3488 onward return 404. Three items are filed below.
+  Set aside: Cadence (2026/3470) and SQUID (2026/3455), proofs of
+  correct CKKS computation (Cadence benchmarks neural-network
+  inference), as with earlier CKKS items, since Concrete ML uses TFHE
+  and its matrix has no verifiability row; a survey of ZK blockchain
+  interoperability (2026/3411); NFT copy detection by image hashing
+  (2026/3444), which is not C2PA; neural distinguishers for ARX ciphers
+  (2026/3441); and the rest, which are cryptanalysis, signatures, PIR,
+  ORAM, zkVMs and lattice results with no ML or provenance claim.
+- **arXiv cs.CR / cs.LG / cs.DC:** read the Tuesday 22 December batch
+  (76, 322 and 43 new submissions plus cross-lists). Three items are
+  filed below. Set aside: machine-unlearning methods (2612.33032,
+  2612.32662, 2612.34452) that make no verification claim, so they are
+  not the verifiable unlearning tracked here; DP statistical inference
+  for decentralized SGD (2612.31823), DP guarantees in split vertical
+  FL (2612.34091) and federated DP data synthesis (2612.35274), none
+  naming a tracked system; LegoMark (2612.31984), a client-traceable
+  watermark for federated fine-tuning, which is not C2PA provenance.
+- **Tracked repos:** 17 of the 18 could be read over anonymous git.
+  Dstack-TEE/dstack pushed two unmerged feature branches: `feat/kdf-v2`
+  adds a "key format v2 with no public parent key" in the KMS, derives
+  app keys from a v2 seed and removes `Worker.GetAttestationForAppKey`;
+  `feat/ephemeral-disk-random-key` encrypts the ephemeral data disk with
+  a random in-memory key. Neither is merged into the default branch
+  (`next`) or released, and `fix/sealing-latest-tcb` (logged yesterday)
+  is still unmerged, so systems/phala-dstack.md is unchanged. If
+  `feat/kdf-v2` lands, the Key release row should be re-read.
+  OpenMined/PySyft merged chunked encryption of the "DS watcher"
+  state file (#9672) and a docs fix (#9655); Flower merged Space
+  IDs for runs (#8737) and CLI terminology; Prime Intellect's `prime`
+  made tunnel compression unconditional. None touches the mechanism in
+  its system file. The other repos have no commits or tags in the
+  window.
+- **Other sources:** a web search found no TEE attack disclosure newer
+  than those logged before. The same search found a third-party page
+  (c2paviewer.com) saying C2PA 2.5 was released in October 2026, with
+  optional ML-DSA signatures and Content Credentials for ONNX,
+  SafeTensors and Parquet. That is not a primary source: c2pa.org and
+  spec.c2pa.org are blocked from this runner and the
+  c2pa-org/specifications tags still stop at 2.3, so systems/c2pa.md is
+  unchanged and the 2.5 check stays open. The other open manual checks
+  (reading the BN254 advisory directly, AMD-SB-3059, AMD-SB-3061 and
+  NEAR AI's own incident report) are still open.
+- **ritual-net/infernet-node is still unreadable,** for the
+  forty-sixth run in a row, with the same credentials prompt as a
+  non-existent repo. systems/ritual.md is left unchanged. This still
+  needs a manual check.
+
+### Related, not yet tied to a tracked system
+
+- **zkPAL** (ePrint 2026/3434): NIZK-based ML attestation that proves
+  committed training data meets statistical requirements, that the
+  model was trained on exactly that data with prescribed bias
+  remediation, and that it meets fairness and accuracy thresholds on
+  test data released after the model is committed. Field: ZK proof of
+  training; names no tracked system.
+- **Near-optimal communication in secure aggregation with pairwise
+  keys** (ePrint 2026/3416): shows that a secure aggregation protocol
+  saving upload by spending a statistical privacy allowance publicly
+  signals which executions put inputs at risk. Field: secure
+  aggregation; names no tracked system.
+- **RESAD** (ePrint 2026/3452): MPC transformer inference with
+  constant-round approximate max for Softmax and lookup-table
+  nonlinearities, cutting rounds per decoding step by 56 to 63 percent.
+  Field: secure MPC for ML; names no tracked system.
+- **Privacy Has Memory** (arXiv 2612.32043): FP8 and NVFP4 DP-SGD
+  recipes keep un-noised state (delayed amax buffers, loss scales)
+  outside the privacy accounting, letting one record influence later
+  steps; stateless per-row FP8 measured no leakage. Field: DP-SGD (as
+  in Opacus); names no tracked system in the abstract.
+- **LoRASweep** (arXiv 2612.33203): recovering from backdoors in
+  federated LoRA after a client is revoked, when sum-only secure
+  aggregation hides individual updates. Field: secure aggregation in
+  federated learning; names no tracked system.
+- **Private and Verifiable Execution at the Edge** (arXiv 2612.34087):
+  combines multi-vendor TEE execution and TDX attestation with
+  asynchronous ZK proofs of selected state transitions, deferring
+  irreversible actions until verified. Field: TEE attestation; names no
+  tracked system.
+
+## Next run
+
+2026-12-23, 17:00 +03:00 (14:00 UTC).
 
 ========================================================================
 FILE: watch/log/2026-12-21.md
