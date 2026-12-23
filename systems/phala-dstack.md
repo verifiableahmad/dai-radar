@@ -3,7 +3,7 @@ name: Phala (dstack)
 field: Confidential computing (TEE) for AI inference
 category: private-compute
 foundation: foundations/tee-remote-attestation.md
-last_updated: 2026-12-06
+last_updated: 2026-12-23
 confidence: grounded (architecture, per dstack repo); inferred (foundation lineage)
 website: "https://phala.com"
 ---
@@ -83,3 +83,18 @@ TEE-attestation mechanism only.
   hash, app epoch) is decided by the delegate service rather than the
   chain; the auth-eth README says to configure only a delegate trusted
   for that decision. The mode is opt-in.
+- The `sev-snp` and `tdx-seal` key providers in guest OS releases 0.6.4
+  to 0.6.8 derive their sealing seed for TCB SVNs stored in
+  `.instance_info`, which the host controls, so a host could make a new
+  disk look initialized and have it sealed to an older TCB (dstack
+  CHANGELOG, "Unreleased" Security entry, citing GHSA-r4xv-86gh-2vwg;
+  the advisory itself was not read). PR #1788, merged into the default
+  branch `next` on 2026-12-23 and not in a tagged release as of that
+  date, makes the guest read the SVNs from its own report on every boot
+  and store none. After that change a microcode, TDX module or SNP
+  firmware update that raises the TCB changes the key, so state such as
+  KMS roots has to be migrated off these CVMs before such an update, and
+  CVMs on guest OS 0.6.8 or earlier have to be migrated before a VMM
+  upgrade. Local sealing still gives no rollback protection: the host
+  can restore an older copy of the disk (docs/tdx-seal-key-provider.md
+  and docs/amd-sev-snp.md on `next`).
