@@ -2,7 +2,7 @@
 
 > dAI Radar tracks shipping decentralized-AI / crypto-ML systems and traces each one back to the academic paper it is actually built on. Every claim is tagged "grounded" (directly sourced) or "inferred" (reasoned, not quoted); keep that distinction when answering from this data. A lineage is only asserted when a real citation chain exists.
 
-Generated 2026-12-26T14:04:12+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
+Generated 2026-12-27T14:04:52+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
 
 ========================================================================
 FILE: systems/akash-network.md
@@ -2939,7 +2939,7 @@ name: Phala (dstack)
 field: Confidential computing (TEE) for AI inference
 category: private-compute
 foundation: foundations/tee-remote-attestation.md
-last_updated: 2026-12-06
+last_updated: 2026-12-27
 confidence: grounded (architecture, per dstack repo); inferred (foundation lineage)
 website: "https://phala.com"
 ---
@@ -2965,7 +2965,12 @@ remote attestation. Products: Phala Cloud (deploy TEE apps), dstack
   Genoa, Turin; listed as "Available" since release `v0.6.7`, 2026-12-01,
   which states SEV-SNP "is no longer experimental"; SEV-SNP in public
   clouds is unsupported), GCP Confidential VMs, AWS Nitro, and NVIDIA
-  H100 / Blackwell confidential GPUs.
+  H100 / Blackwell confidential GPUs. Since `v0.6.9` (2026-12-27), an
+  HGX H200 Protected PCIe (PPCIe) launch of 8 GPUs and 4 NVSwitches also
+  boots under the default GPU policy: CC is off on each GPU, and the
+  guest accepts the launch only if signed GPU and NVSwitch claims show
+  PPCIe mode, locked NVSwitches and one complete fabric (CHANGELOG
+  `0.6.9`; docs/security/security-model.md).
 - Key providers (since `v0.6.7`): the default is the KMS. Two opt-in
   paths were added: the KMS `auth-eth` server can forward app
   authorization to an external service (`APP_AUTH_URL`) after the
@@ -2985,8 +2990,8 @@ TEE-attestation mechanism only.
 
 | Property | Current value | Source |
 |---|---|---|
-| Isolation | Intel TDX or AMD SEV-SNP CVMs on bare metal (+ NVIDIA CC GPUs) | dstack README and CHANGELOG, `v0.6.7` |
-| Key release | KMS in TEE, policy on-chain (default); opt-in delegation of app authorization to an external service, with the KMS-owned policy still checked on chain; opt-in `tdx-seal` keys from TDX hardware sealing, no KMS | dstack README; `v0.6.7` CHANGELOG, auth-eth README, docs/tdx-seal-key-provider.md |
+| Isolation | Intel TDX or AMD SEV-SNP CVMs on bare metal (+ NVIDIA CC GPUs; HGX H200 Protected PCIe with CC off, gated on signed PPCIe-mode and NVSwitch-lock claims, since `v0.6.9`) | dstack README and CHANGELOG, `v0.6.7`; CHANGELOG `0.6.9`, docs/security/security-model.md |
+| Key release | KMS in TEE, policy on-chain (default); opt-in delegation of app authorization to an external service, with the KMS-owned policy still checked on chain; opt-in `tdx-seal` keys from TDX hardware sealing, no KMS; since `v0.6.9` the `sev-snp` and `tdx-seal` providers seal to the TCB read from the guest's own report on every boot | dstack README; `v0.6.7` CHANGELOG, auth-eth README, docs/tdx-seal-key-provider.md; CHANGELOG `0.6.9` |
 | Audit | zkSecurity (PDF in repo) | dstack README |
 | Production users | OpenRouter, NEAR AI (as claimed by the repo) | dstack README |
 | Overhead | ~2-5% CPU for TDX (general claim, not benchmarked on the page) | dstack FAQ |
@@ -3019,6 +3024,20 @@ TEE-attestation mechanism only.
   hash, app epoch) is decided by the delegate service rather than the
   chain; the auth-eth README says to configure only a delegate trusted
   for that decision. The mode is opt-in.
+- Two host-side issues were fixed in `v0.6.9` (2026-12-27); the
+  CHANGELOG cites GHSA-r4xv-86gh-2vwg and GHSA-568f-mpq9-27v7, and the
+  advisories themselves were not read. In guest OS 0.6.4 to 0.6.8 the
+  `sev-snp` and `tdx-seal` key providers derived their sealing seed for
+  TCB SVNs stored in host-controlled `.instance_info`, so a host could
+  make a new disk look initialized and have it sealed to an older TCB.
+  Before `v0.6.9` a host could also redirect a guest to another app under
+  the same KMS, which then received its `RegisterCvm` request and agent
+  token; the guest now checks the gateway app ID during the TLS
+  handshake. The sealing fix has a cost: a microcode, TDX module or SNP
+  firmware update that raises the TCB now changes the key, so state such
+  as KMS roots has to be migrated off these CVMs before such an update,
+  and CVMs on guest OS 0.6.4 to 0.6.8 have to be migrated before the VMM
+  is upgraded (CHANGELOG `0.6.9`, Upgrade notes and Security).
 
 ========================================================================
 FILE: systems/pluralis-research.md
@@ -5251,6 +5270,109 @@ it as settled). The universality property of PLONK (one SRS per size
 bound, not per circuit) is part of why a general-purpose tool like
 EZKL, which has to support arbitrary ONNX graphs rather than one fixed
 circuit, is practical at all.
+
+========================================================================
+FILE: watch/log/2026-12-27.md
+========================================================================
+
+---
+date: 2026-12-27
+time: "17:00+03:00"
+kind: daily
+new_items_found: 3
+matrix_impacting: 1
+filed_related_only: 2
+---
+
+## What happened
+
+Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos
+since 2026-12-26T17:03+03:00. dstack tagged release `v0.6.9`, which
+changes two rows of systems/phala-dstack.md and adds a known
+limitation. Two ePrint papers are filed as related only. The 2026-12-16
+and 2026-12-23 work is still on its unmerged branches and is not
+included here; see the note on overlap with 2026-12-23 below.
+
+- **Dstack-TEE/dstack `v0.6.9`, checked against systems/phala-dstack.md
+  (edited):** tagged 2026-12-27 08:25 UTC (`v0.6.9`, with `os-`, `kms-`,
+  `kms-auth-eth-`, `gateway-` and `verifier-v0.6.9`), 149 commits after
+  `v0.6.8`. Read from the CHANGELOG `0.6.9` section and
+  docs/security/security-model.md at the tag. Three changes touch the
+  matrix:
+  - Isolation: PR #1643 (merged today, in the tag) lets an HGX H200
+    Protected PCIe launch of 8 GPUs and 4 NVSwitches boot under the
+    default GPU policy with CC off, accepted only if signed claims show
+    PPCIe mode on every GPU, locked NVSwitches and one complete fabric.
+    The Isolation row and the platform list now say so.
+  - Key release: PR #1788, logged on 2026-12-23 as merged but untagged,
+    is now released. The `sev-snp` and `tdx-seal` providers read TCB
+    SVNs from the guest's own report on every boot instead of from
+    host-controlled `.instance_info` (GHSA-r4xv-86gh-2vwg, as cited in
+    the CHANGELOG). The Key release row records this.
+  - Known limitations: a new entry records the two advisories fixed in
+    this release (the one above, and GHSA-568f-mpq9-27v7, where a host
+    could redirect a guest's `RegisterCvm` request and agent token to
+    another app under the same KMS) and the migration cost the upgrade
+    notes state: a TCB-raising firmware update now changes the sealing
+    key, and CVMs on guest OS 0.6.4 to 0.6.8 must be migrated before the
+    VMM upgrade. Neither GHSA advisory was read directly; both are as
+    the CHANGELOG describes them.
+  Other release items do not change a row: X-Wing (X25519 + ML-KEM-768)
+  delivery of the sealing key from the local key provider, offline
+  SEV-SNP report verification, KMS caching and status codes, the
+  ephemeral-disk random key and LUKS blank-disk check already logged on
+  2026-12-25, a statically linked `dstack-util`, and removal of the
+  Yocto guest OS backend. The audit, production-user and overhead rows
+  are unchanged. Overlap: the unmerged watch/2026-12-23 branch (PR #5)
+  adds a limitation bullet for the same sealing fix, written while it
+  was untagged. Today's branch is cut from main and does not include
+  it, so the two edits to systems/phala-dstack.md overlap and one of
+  them should be dropped or the two reconciled when merging.
+- **IACR ePrint:** 2026/3622 through 2026/3640 are newly approved;
+  3641 onward return 404. Two items are filed below. Set aside: BORA
+  (2026/3622), zero-knowledge regex non-match over document corpora,
+  with no ML claim; and the rest, which are fuzzy PSI, post-quantum
+  WPA3 and Ethereum signature aggregation, HSS, a weak-PRF
+  cryptanalysis, Path ORAM, exact integer QR decomposition, lattice
+  functional encryption and reductions, key-recovery guessing, quantum
+  ECDLP circuits, SHA-3 preimages, DDH signatures, NAT64, Chaskey side
+  channels and post-quantum BFT consensus.
+- **arXiv cs.CR / cs.LG / cs.DC:** no new batch. All three listings
+  still show Friday 25 December, which was read on 2026-12-25; arXiv
+  does not announce on Saturdays, and Sunday's batch appears after this
+  run.
+- **Tracked repos:** 17 of the 18 could be read over anonymous git.
+  Apart from dstack (above), adap/flower and PrimeIntellect-ai/prime
+  have new unmerged branches only (dependency security bumps; a CI
+  credentials fix and a sandbox timeout message), and no new tags. The
+  other repos have no commits or tags in the window.
+- **Other sources:** a web search found no TEE attack disclosure newer
+  than those logged before. The c2pa-org/specifications tags still stop
+  at 2.3. The open manual checks (C2PA 2.5 from a primary source, the
+  BN254 advisory read directly, AMD-SB-3059, AMD-SB-3061 and NEAR AI's
+  own incident report) are still open.
+- **ritual-net/infernet-node is still unreadable,** for the fifty-first
+  run in a row, with the same credentials prompt as a non-existent
+  repo. systems/ritual.md is left unchanged. This still needs a manual
+  check.
+
+### Related, not yet tied to a tracked system
+
+- **Verifying HE Computation with Low Server Overhead** (ePrint
+  2026/3628): checks an outsourced CKKS evaluation step by step without
+  a proof system, tested in Lattigo on polynomial evaluation, a
+  matrix-vector product and rotation-heavy layers, with at most 48%
+  server overhead. Field: FHE for ML; CKKS, not the TFHE scheme Concrete
+  ML uses, and names no tracked system.
+- **Trustworthy agents via formally specified deterministic
+  cryptographic guardrails and audits** (ePrint 2026/3626): a position
+  paper proposing succinct (optionally zero-knowledge) proofs that an
+  AI agent's actions satisfy a formal policy, with a prototype. Field:
+  verifiable computation for agents; names no tracked system.
+
+## Next run
+
+2026-12-28, 17:00 +03:00 (14:00 UTC).
 
 ========================================================================
 FILE: watch/log/2026-12-26.md

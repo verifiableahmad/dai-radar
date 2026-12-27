@@ -3,7 +3,7 @@ name: Phala (dstack)
 field: Confidential computing (TEE) for AI inference
 category: private-compute
 foundation: foundations/tee-remote-attestation.md
-last_updated: 2026-12-06
+last_updated: 2026-12-27
 confidence: grounded (architecture, per dstack repo); inferred (foundation lineage)
 website: "https://phala.com"
 ---
@@ -29,7 +29,12 @@ remote attestation. Products: Phala Cloud (deploy TEE apps), dstack
   Genoa, Turin; listed as "Available" since release `v0.6.7`, 2026-12-01,
   which states SEV-SNP "is no longer experimental"; SEV-SNP in public
   clouds is unsupported), GCP Confidential VMs, AWS Nitro, and NVIDIA
-  H100 / Blackwell confidential GPUs.
+  H100 / Blackwell confidential GPUs. Since `v0.6.9` (2026-12-27), an
+  HGX H200 Protected PCIe (PPCIe) launch of 8 GPUs and 4 NVSwitches also
+  boots under the default GPU policy: CC is off on each GPU, and the
+  guest accepts the launch only if signed GPU and NVSwitch claims show
+  PPCIe mode, locked NVSwitches and one complete fabric (CHANGELOG
+  `0.6.9`; docs/security/security-model.md).
 - Key providers (since `v0.6.7`): the default is the KMS. Two opt-in
   paths were added: the KMS `auth-eth` server can forward app
   authorization to an external service (`APP_AUTH_URL`) after the
@@ -49,8 +54,8 @@ TEE-attestation mechanism only.
 
 | Property | Current value | Source |
 |---|---|---|
-| Isolation | Intel TDX or AMD SEV-SNP CVMs on bare metal (+ NVIDIA CC GPUs) | dstack README and CHANGELOG, `v0.6.7` |
-| Key release | KMS in TEE, policy on-chain (default); opt-in delegation of app authorization to an external service, with the KMS-owned policy still checked on chain; opt-in `tdx-seal` keys from TDX hardware sealing, no KMS | dstack README; `v0.6.7` CHANGELOG, auth-eth README, docs/tdx-seal-key-provider.md |
+| Isolation | Intel TDX or AMD SEV-SNP CVMs on bare metal (+ NVIDIA CC GPUs; HGX H200 Protected PCIe with CC off, gated on signed PPCIe-mode and NVSwitch-lock claims, since `v0.6.9`) | dstack README and CHANGELOG, `v0.6.7`; CHANGELOG `0.6.9`, docs/security/security-model.md |
+| Key release | KMS in TEE, policy on-chain (default); opt-in delegation of app authorization to an external service, with the KMS-owned policy still checked on chain; opt-in `tdx-seal` keys from TDX hardware sealing, no KMS; since `v0.6.9` the `sev-snp` and `tdx-seal` providers seal to the TCB read from the guest's own report on every boot | dstack README; `v0.6.7` CHANGELOG, auth-eth README, docs/tdx-seal-key-provider.md; CHANGELOG `0.6.9` |
 | Audit | zkSecurity (PDF in repo) | dstack README |
 | Production users | OpenRouter, NEAR AI (as claimed by the repo) | dstack README |
 | Overhead | ~2-5% CPU for TDX (general claim, not benchmarked on the page) | dstack FAQ |
@@ -83,3 +88,17 @@ TEE-attestation mechanism only.
   hash, app epoch) is decided by the delegate service rather than the
   chain; the auth-eth README says to configure only a delegate trusted
   for that decision. The mode is opt-in.
+- Two host-side issues were fixed in `v0.6.9` (2026-12-27); the
+  CHANGELOG cites GHSA-r4xv-86gh-2vwg and GHSA-568f-mpq9-27v7, and the
+  advisories themselves were not read. In guest OS 0.6.4 to 0.6.8 the
+  `sev-snp` and `tdx-seal` key providers derived their sealing seed for
+  TCB SVNs stored in host-controlled `.instance_info`, so a host could
+  make a new disk look initialized and have it sealed to an older TCB.
+  Before `v0.6.9` a host could also redirect a guest to another app under
+  the same KMS, which then received its `RegisterCvm` request and agent
+  token; the guest now checks the gateway app ID during the TLS
+  handshake. The sealing fix has a cost: a microcode, TDX module or SNP
+  firmware update that raises the TCB now changes the key, so state such
+  as KMS roots has to be migrated off these CVMs before such an update,
+  and CVMs on guest OS 0.6.4 to 0.6.8 have to be migrated before the VMM
+  is upgraded (CHANGELOG `0.6.9`, Upgrade notes and Security).
