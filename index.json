@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T14:04:12+00:00",
+  "generated_at": "2026-12-28T14:03:15+00:00",
   "systems": [
     {
       "path": "systems/akash-network.md",
@@ -5517,6 +5517,32 @@
   ],
   "watch_log": [
     {
+      "path": "watch/log/2026-12-28.md",
+      "frontmatter": {
+        "date": "2026-12-28",
+        "time": "17:00+03:00",
+        "kind": "daily",
+        "new_items_found": "0",
+        "matrix_impacting": "0",
+        "filed_related_only": "0"
+      },
+      "sections": {
+        "What happened": {
+          "markdown": "Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos\nsince the 2026-12-27 run (17:05+03:00). Nothing met the relevance bar.\nThe 2026-12-27 run found dstack `v0.6.9` and edited\nsystems/phala-dstack.md, but that work is on the unmerged\nwatch/2026-12-27 branch, so main's checkpoint still read 2026-12-26.\nToday's entry starts where that run stopped and does not repeat its\nedit. The 2026-12-16, 2026-12-23 and 2026-12-27 work is still on its\nunmerged branches and is not included here.\n\n- **IACR ePrint:** nothing newly approved. 2026/3641 onward return 404,\n  and the RSS feed has no item dated after the previous run.\n- **arXiv cs.CR / cs.LG / cs.DC:** no new batch. All three listings\n  still show Friday 25 December, which was read on 2026-12-25.\n- **Tracked repos:** 17 of the 18 could be read over anonymous git.\n  Dstack-TEE/dstack merged fixes into `next` after `v0.6.9`: AMD\n  certificates are refetched when AMD replaces an ASK (#1869), a failing\n  ECC attestation key no longer changes the GCP instance ID (#1845), the\n  VMM stops showing an instance ID the guest does not use (#1833), the\n  auth-eth upgrade script checks against the deployed release (#1871),\n  plus documentation and dependabot bumps. None is tagged and none\n  changes how keys are released, so the rows on the watch/2026-12-27\n  branch stand. tinfoil-cli tagged `v0.19.44` (#239, a volume-mount check\n  before create), client tooling with no change to systems/tinfoil.md.\n  PrimeIntellect-ai/prime has unmerged branches only (Environments Hub\n  authentication, Kubernetes workload listing in the CLI). The other\n  repos have no commits or tags in the window.\n- **Other sources:** a web search found no TEE attack disclosure newer\n  than those logged before. The c2pa-org/specifications tags still stop\n  at 2.3. The open manual checks (C2PA 2.5 from a primary source, the\n  BN254 advisory read directly, AMD-SB-3059, AMD-SB-3061 and NEAR AI's\n  own incident report) are still open.\n- **ritual-net/infernet-node is still unreadable,** for the\n  fifty-second run in a row, with the same credentials prompt as a\n  non-existent repo. systems/ritual.md is left unchanged. This still\n  needs a manual check.",
+          "list": [
+            "**IACR ePrint:** nothing newly approved. 2026/3641 onward return 404, and the RSS feed has no item dated after the previous run.",
+            "**arXiv cs.CR / cs.LG / cs.DC:** no new batch. All three listings still show Friday 25 December, which was read on 2026-12-25.",
+            "**Tracked repos:** 17 of the 18 could be read over anonymous git. Dstack-TEE/dstack merged fixes into `next` after `v0.6.9`: AMD certificates are refetched when AMD replaces an ASK (#1869), a failing ECC attestation key no longer changes the GCP instance ID (#1845), the VMM stops showing an instance ID the guest does not use (#1833), the auth-eth upgrade script checks against the deployed release (#1871), plus documentation and dependabot bumps. None is tagged and none changes how keys are released, so the rows on the watch/2026-12-27 branch stand. tinfoil-cli tagged `v0.19.44` (#239, a volume-mount check before create), client tooling with no change to systems/tinfoil.md. PrimeIntellect-ai/prime has unmerged branches only (Environments Hub authentication, Kubernetes workload listing in the CLI). The other repos have no commits or tags in the window.",
+            "**Other sources:** a web search found no TEE attack disclosure newer than those logged before. The c2pa-org/specifications tags still stop at 2.3. The open manual checks (C2PA 2.5 from a primary source, the BN254 advisory read directly, AMD-SB-3059, AMD-SB-3061 and NEAR AI's own incident report) are still open.",
+            "**ritual-net/infernet-node is still unreadable,** for the fifty-second run in a row, with the same credentials prompt as a non-existent repo. systems/ritual.md is left unchanged. This still needs a manual check."
+          ]
+        },
+        "Next run": {
+          "markdown": "2026-12-29, 17:00 +03:00 (14:00 UTC)."
+        }
+      }
+    },
+    {
       "path": "watch/log/2026-12-26.md",
       "frontmatter": {
         "date": "2026-12-26",
@@ -7007,9 +7033,9 @@
   ],
   "checkpoint": {
     "schedule": "daily 17:00 +03:00 (14:00 UTC), weekdays and weekends alike",
-    "last_run": "2026-12-26T17:03:00+03:00",
+    "last_run": "2026-12-28T17:20:00+03:00",
     "last_run_kind": "daily",
-    "next_run": "2026-12-27T17:00:00+03:00",
+    "next_run": "2026-12-29T17:00:00+03:00",
     "sources": [
       "IACR ePrint (new listings)",
       "arXiv cs.CR, cs.LG, cs.DC (new listings)",
