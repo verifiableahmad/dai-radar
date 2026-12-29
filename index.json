@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T14:03:15+00:00",
+  "generated_at": "2026-12-29T14:04:43+00:00",
   "systems": [
     {
       "path": "systems/akash-network.md",
@@ -5517,6 +5517,38 @@
   ],
   "watch_log": [
     {
+      "path": "watch/log/2026-12-29.md",
+      "frontmatter": {
+        "date": "2026-12-29",
+        "time": "17:00+03:00",
+        "kind": "daily",
+        "new_items_found": "6",
+        "matrix_impacting": "0",
+        "filed_related_only": "5"
+      },
+      "sections": {
+        "What happened": {
+          "markdown": "Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos\nsince the 2026-12-28 run (17:03+03:00). Nothing today changes a property\nmatrix. Prime Intellect's `prime` repo tagged a tunnel release that does\nnot touch the tracked mechanism. The first arXiv batch since 25 December\nhad five papers in tracked fields; they are filed below as related only.\nNo system or foundation file changed. The 2026-12-16, 2026-12-23 and\n2026-12-27 work is still on its unmerged branches and is not included\nhere.\n\n- **PrimeIntellect-ai/prime `prime-tunnel-v0.1.19`, checked against\n  systems/prime-intellect.md (no edit):** tagged 2026-12-28 17:23 UTC.\n  The window's merges are tunnel traffic compression (#1379), installing\n  Hub environments from their wheel with pip (#1378) and a CI rule that\n  forced prime-runs releases must come from main-anchored tags (#1334).\n  None touches DiLoCo, PRIME or the PI protocol.\n- **IACR ePrint:** nothing newly approved. 2026/3560 through 2026/3640\n  all resolve and were covered by earlier runs; 2026/3641 onward return\n  404, and the RSS feed has no item dated after 26 December.\n- **arXiv cs.CR / cs.LG / cs.DC:** one new batch, Tuesday 29 December\n  (90, 288 and 36 new submissions plus cross-lists). There was no Monday\n  28 December listing; the cs.CR past-week page goes from Friday 25 to\n  Tuesday 29. Five items are filed below; only abstracts were read. Set\n  aside: TELEX (2612.43682) and CtrlFormer (2612.45185), FHE transformer\n  inference whose abstracts do not say they use TFHE or name Concrete ML;\n  TFHE gate-level ciphertext-plaintext arithmetic in OpenFHE\n  (2612.44421), which mentions model weights only as an example\n  plaintext; Partition-and-Merge Attention (2612.41973), an obfuscation\n  scheme rather than MPC, FHE or a TEE; sampled verification with smart\n  contracts for untrusted workers (2612.44604), with no ML workload;\n  on-chain credentials for agent authorization over MCP (2612.44375),\n  which is not a tracked agent or marketplace protocol; an SoK on the\n  economics of decentralization (2612.45046), with no mechanism to check;\n  RenderMark (2612.44411), a render-time video watermark that is not\n  C2PA; and the rest, which are federated or decentralized optimization\n  theory, LLM agent security and general cryptography.\n- **Tracked repos:** 17 of the 18 could be read over anonymous git.\n  Apart from `prime` (above), none had commits or new tags in the\n  window. Dstack-TEE/dstack's newest commits (on `next` and two `chore/`\n  branches) predate the window, and there is still no tag after\n  `v0.6.9`. tinfoil-cli's newest tag is still `v0.19.44`.\n- **Other sources:** a web search found no TEE attack disclosure newer\n  than those logged before. One result mentions CVE-2026-33697, an\n  attested-TLS diversion flaw not tied to a TEE vendor, with no date\n  given; it was not read from a primary source and is not filed here.\n  This needs a manual check. The c2pa-org/specifications tags still stop\n  at 2.3. The open manual checks (C2PA 2.5 from a primary source, the\n  BN254 advisory read directly, AMD-SB-3059, AMD-SB-3061 and NEAR AI's\n  own incident report) are still open.\n- **ritual-net/infernet-node is still unreadable,** for the\n  fifty-third run in a row, with the same credentials prompt as a\n  non-existent repo. systems/ritual.md is left unchanged. This still\n  needs a manual check.\n\n### Related, not yet tied to a tracked system\n\n- **NP-completeness of ReLU network verification in Lean 4** (arXiv\n  2612.42414): says the 3-SAT reduction in Katz et al. (2017), the\n  Reluplex paper, admits fractional \"phantom\" inputs, refutes those\n  constraints in Lean 4, and gives corrected reductions. The\n  NP-completeness result itself stands. Field: formal verification of\n  neural networks; none of the NNV files states the complexity result,\n  so none changes.\n- **TEE-I/O device firmware conformance** (arXiv 2612.45368): a formal\n  model of the PCIe TDISP lifecycle finds 8 false accepts across three\n  public open-source firmware implementations, meaning a confidential\n  VM could admit a device on false evidence. Field: confidential\n  computing for AI inference; the abstract names no GPU vendor's\n  firmware, so systems/nvidia-confidential-computing.md is unchanged.\n- **Nyx** (arXiv 2612.41522): non-interactive FHE inference on\n  unmodified Llama-3.1-8B-Instruct at about 1.06 tokens per second on\n  one NVIDIA B200, combining CKKS with a TFHE programmable-bootstrap\n  step for token selection. Field: FHE for ML; names no tracked system.\n- **TAU** (arXiv 2612.37241): secure transformer inference in plain\n  secret sharing using only generic MPC correlations, reporting 2.5x to\n  4.0x lower latency than SHAFT on GPT-2 and BERT. Field: secure MPC for\n  ML; names no tracked system.\n- **Shared DP noise in privacy audits** (arXiv 2612.41523): shadow\n  models trained with the target's DP-SGD noise seed inflate\n  membership-inference audit AUCs (0.73 against 0.51 at epsilon 0.1 on\n  Pythia-1B), and the authors recommend an independent seed per shadow\n  model. Field: differential privacy for ML training; the abstract does\n  not name Opacus.",
+          "list": [
+            "**PrimeIntellect-ai/prime `prime-tunnel-v0.1.19`, checked against systems/prime-intellect.md (no edit):** tagged 2026-12-28 17:23 UTC. The window's merges are tunnel traffic compression (#1379), installing Hub environments from their wheel with pip (#1378) and a CI rule that forced prime-runs releases must come from main-anchored tags (#1334). None touches DiLoCo, PRIME or the PI protocol.",
+            "**IACR ePrint:** nothing newly approved. 2026/3560 through 2026/3640 all resolve and were covered by earlier runs; 2026/3641 onward return 404, and the RSS feed has no item dated after 26 December.",
+            "**arXiv cs.CR / cs.LG / cs.DC:** one new batch, Tuesday 29 December (90, 288 and 36 new submissions plus cross-lists). There was no Monday 28 December listing; the cs.CR past-week page goes from Friday 25 to Tuesday 29. Five items are filed below; only abstracts were read. Set aside: TELEX (2612.43682) and CtrlFormer (2612.45185), FHE transformer inference whose abstracts do not say they use TFHE or name Concrete ML; TFHE gate-level ciphertext-plaintext arithmetic in OpenFHE (2612.44421), which mentions model weights only as an example plaintext; Partition-and-Merge Attention (2612.41973), an obfuscation scheme rather than MPC, FHE or a TEE; sampled verification with smart contracts for untrusted workers (2612.44604), with no ML workload; on-chain credentials for agent authorization over MCP (2612.44375), which is not a tracked agent or marketplace protocol; an SoK on the economics of decentralization (2612.45046), with no mechanism to check; RenderMark (2612.44411), a render-time video watermark that is not C2PA; and the rest, which are federated or decentralized optimization theory, LLM agent security and general cryptography.",
+            "**Tracked repos:** 17 of the 18 could be read over anonymous git. Apart from `prime` (above), none had commits or new tags in the window. Dstack-TEE/dstack's newest commits (on `next` and two `chore/` branches) predate the window, and there is still no tag after `v0.6.9`. tinfoil-cli's newest tag is still `v0.19.44`.",
+            "**Other sources:** a web search found no TEE attack disclosure newer than those logged before. One result mentions CVE-2026-33697, an attested-TLS diversion flaw not tied to a TEE vendor, with no date given; it was not read from a primary source and is not filed here. This needs a manual check. The c2pa-org/specifications tags still stop at 2.3. The open manual checks (C2PA 2.5 from a primary source, the BN254 advisory read directly, AMD-SB-3059, AMD-SB-3061 and NEAR AI's own incident report) are still open.",
+            "**ritual-net/infernet-node is still unreadable,** for the fifty-third run in a row, with the same credentials prompt as a non-existent repo. systems/ritual.md is left unchanged. This still needs a manual check. ### Related, not yet tied to a tracked system",
+            "**NP-completeness of ReLU network verification in Lean 4** (arXiv 2612.42414): says the 3-SAT reduction in Katz et al. (2017), the Reluplex paper, admits fractional \"phantom\" inputs, refutes those constraints in Lean 4, and gives corrected reductions. The NP-completeness result itself stands. Field: formal verification of neural networks; none of the NNV files states the complexity result, so none changes.",
+            "**TEE-I/O device firmware conformance** (arXiv 2612.45368): a formal model of the PCIe TDISP lifecycle finds 8 false accepts across three public open-source firmware implementations, meaning a confidential VM could admit a device on false evidence. Field: confidential computing for AI inference; the abstract names no GPU vendor's firmware, so systems/nvidia-confidential-computing.md is unchanged.",
+            "**Nyx** (arXiv 2612.41522): non-interactive FHE inference on unmodified Llama-3.1-8B-Instruct at about 1.06 tokens per second on one NVIDIA B200, combining CKKS with a TFHE programmable-bootstrap step for token selection. Field: FHE for ML; names no tracked system.",
+            "**TAU** (arXiv 2612.37241): secure transformer inference in plain secret sharing using only generic MPC correlations, reporting 2.5x to 4.0x lower latency than SHAFT on GPT-2 and BERT. Field: secure MPC for ML; names no tracked system.",
+            "**Shared DP noise in privacy audits** (arXiv 2612.41523): shadow models trained with the target's DP-SGD noise seed inflate membership-inference audit AUCs (0.73 against 0.51 at epsilon 0.1 on Pythia-1B), and the authors recommend an independent seed per shadow model. Field: differential privacy for ML training; the abstract does not name Opacus."
+          ]
+        },
+        "Next run": {
+          "markdown": "2026-12-30, 17:00 +03:00 (14:00 UTC)."
+        }
+      }
+    },
+    {
       "path": "watch/log/2026-12-28.md",
       "frontmatter": {
         "date": "2026-12-28",
@@ -7033,9 +7065,9 @@
   ],
   "checkpoint": {
     "schedule": "daily 17:00 +03:00 (14:00 UTC), weekdays and weekends alike",
-    "last_run": "2026-12-28T17:20:00+03:00",
+    "last_run": "2026-12-29T17:04:00+03:00",
     "last_run_kind": "daily",
-    "next_run": "2026-12-29T17:00:00+03:00",
+    "next_run": "2026-12-30T17:00:00+03:00",
     "sources": [
       "IACR ePrint (new listings)",
       "arXiv cs.CR, cs.LG, cs.DC (new listings)",
