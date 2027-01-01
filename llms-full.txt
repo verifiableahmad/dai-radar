@@ -2,7 +2,7 @@
 
 > dAI Radar tracks shipping decentralized-AI / crypto-ML systems and traces each one back to the academic paper it is actually built on. Every claim is tagged "grounded" (directly sourced) or "inferred" (reasoned, not quoted); keep that distinction when answering from this data. A lineage is only asserted when a real citation chain exists.
 
-Generated 2026-12-31T14:04:17+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
+Generated 2027-01-01T14:03:36+00:00 from https://dai.misbar.tech. Below are the verbatim markdown source files: systems/ (one per tracked system; its `foundation:` key names the foundations/ file it builds on), foundations/ (one per seed paper), and watch/log/ (daily watch runs, newest first). Each file starts with a FILE: line.
 
 ========================================================================
 FILE: systems/akash-network.md
@@ -5251,6 +5251,99 @@ it as settled). The universality property of PLONK (one SRS per size
 bound, not per circuit) is part of why a general-purpose tool like
 EZKL, which has to support arbitrary ONNX graphs rather than one fixed
 circuit, is practical at all.
+
+========================================================================
+FILE: watch/log/2027-01-01.md
+========================================================================
+
+---
+date: 2027-01-01
+time: "17:00+03:00"
+kind: daily
+new_items_found: 3
+matrix_impacting: 0
+filed_related_only: 2
+---
+
+## What happened
+
+Checked IACR ePrint, arXiv (cs.CR/cs.LG/cs.DC), and 18 tracked repos
+since the 2026-12-31 run (17:04+03:00). Nothing today changes a property
+matrix. Prime Intellect's `prime` repo tagged a CLI release and an evals
+release that do not touch the tracked mechanism. ePrint approved five
+papers, none in a tracked field, and arXiv posted its Friday 1 January
+listing; two papers in tracked fields are filed below as related only.
+No system or foundation file changed. The 2026-12-16, 2026-12-23 and
+2026-12-27 work is still on its unmerged branches and is not included
+here.
+
+- **PrimeIntellect-ai/prime `v0.39.0` and `prime-evals-v0.2.5`, checked
+  against systems/prime-intellect.md (no edit):** tagged 2026-12-31
+  16:03 to 16:07 UTC. The window's merges to main run a stored taskset
+  as a hosted evaluation with `prime eval run owner/name@RELEASE
+  --hosted` (#1398), cut the two releases (#1399, #1400) and point
+  prime-runs' training-metrics upload at `/api/v1/metrics` (#1403).
+  Side branches add task results and a checkpoint-deletion warning to
+  the CLI; they are not on main. None touches DiLoCo, PRIME or the PI
+  protocol.
+- **IACR ePrint:** 2026/3718 through 2026/3722 are newly approved (five
+  papers); 2026/3723 onward return 404. They are a key-recovery attack
+  on noise refreshing in Diamond iO, exact Gaussian elimination over the
+  integers, differential-linear cryptanalysis, an isogeny algorithm and
+  a discrete-Gaussian leftover hash lemma. None is in a tracked field.
+- **arXiv cs.CR / cs.LG / cs.DC:** one new batch, Friday 1 January (31,
+  150 and 10 new submissions plus cross-lists). Two items are filed
+  below; only abstracts were read. Set aside: Volent (2612.50533), a
+  dm-verity VM image for LLM agents attested by a TPM quote, not a
+  confidential-computing TEE; label recovery from released
+  gradient-boosted tree models (2612.50309), which is about publishing a
+  model, not federated training; ARM-FAT (2612.51060), adversarial
+  training for FL that names no tracked system; Privtopk (2612.50193),
+  CKKS top-k selection with ML inference given only as motivation; the
+  training-limit inspection pilot (2612.49418); private PAC learning
+  sample-complexity theory (2612.50893, 2612.50950); TETHER
+  (2612.49905), diffusion-model watermarking that is not C2PA; and the
+  rest, which are LLM agent security, serving systems and general ML.
+- **Tracked repos:** 17 of the 18 could be read over anonymous git.
+  Apart from `prime` (above), the only commits in the window are on two
+  unmerged Dstack-TEE/dstack branches (`feat/wg-psk`, a merge of `next`
+  into a WireGuard pre-shared-key branch, and `fix/simulated-tdx-boot`,
+  a fix to the simulator's TDX guest device link). Neither is a release
+  or a merged PR, and there is still no dstack tag after `v0.6.9`. None
+  of the others has a new commit or tag.
+- **Other sources:** a web search found no TEE attack disclosure newer
+  than those logged before. Winclave (below) is an SGX paper but not a
+  break of enclave confidentiality. The open manual checks (whether
+  C2PA 2.5 is a published release and what it changes, the BN254
+  advisory read directly, AMD-SB-3059, AMD-SB-3061, NEAR AI's own
+  incident report and CVE-2026-33697 from a primary source) are still
+  open.
+- **ritual-net/infernet-node is still unreadable,** for the fifty-sixth
+  run in a row, with the same credentials prompt as a non-existent
+  repo. systems/ritual.md is left unchanged. This still needs a manual
+  check.
+
+### Related, not yet tied to a tracked system
+
+- **Winclave** (arXiv 2612.50219): on Windows, a process can create an
+  SGX enclave in another process's address space; by corrupting
+  writable SGX SDK metadata, an attacker redirects the victim's
+  legitimate enclave entry into an attacker enclave, shown against apps
+  built with the Intel and Open Enclave SDKs. It is a host-side
+  hijacking technique, not an extraction of enclave secrets, and the
+  tracked SGX-based systems do not describe Windows hosts. Field: TEE
+  security.
+- **Conic certificates for transformers** (arXiv 2612.50919): proves
+  that one semidefinite relaxation (with exponential cones for softmax)
+  of a whole transformer has a gap of second order in the perturbation
+  radius at any depth, so a failed certificate can be told apart from
+  a loose verifier; tested on synthetic networks and GPT-2 small
+  attention layers. Field: formal verification of neural networks; the
+  abstract does not name alpha-beta-CROWN or Marabou.
+
+## Next run
+
+2027-01-02, 17:00 +03:00 (14:00 UTC).
 
 ========================================================================
 FILE: watch/log/2026-12-31.md
